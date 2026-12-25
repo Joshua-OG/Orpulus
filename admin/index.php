@@ -5,7 +5,8 @@
  * Access at: yourdomain.com/admin/
  */
 
-define('ADMIN_PASSWORD', 'Orpulus@2026'); // ← CHANGE THIS
+// Set ORPULUS_ADMIN_PASSWORD on the server. The fallback is public in the repository.
+define('ADMIN_PASSWORD', getenv('ORPULUS_ADMIN_PASSWORD') ?: 'Orpulus@2026'); // ← CHANGE THIS
 define('DB_FILE', __DIR__ . '/../db/subscribers.db');
 
 session_start();
@@ -41,13 +42,39 @@ if ($authed && isset($_GET['export']) && $_GET['export'] === 'csv') {
     exit;
 }
 
+// ── Demo requests CSV ──────────────────────────
+if ($authed && isset($_GET['export']) && $_GET['export'] === 'requests') {
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="orpulus-requests-' . date('Y-m-d') . '.csv"');
+    $out = fopen('php://output', 'w');
+    fputcsv($out, ['Name', 'Company', 'Email', 'Interest', 'Message', 'Date'], ',', '"', '');
+    foreach (demo_requests() as $r) {
+        $row = [$r['name'], $r['company'], $r['email'], $r['interest'], $r['message'], $r['created_at']];
+        // A leading =, +, - or @ would run as a formula in a spreadsheet.
+        fputcsv($out, array_map(fn($v) => preg_match('/^[=+\-@\t\r]/', (string)$v) ? "'" . $v : $v, $row), ',', '"', '');
+    }
+    fclose($out);
+    exit;
+}
+
+function demo_requests(): array {
+    if (!file_exists(DB_FILE)) return [];
+    $pdo = new PDO('sqlite:' . DB_FILE);
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    if (!$pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'demo_requests'")->fetchColumn()) return [];
+    return $pdo->query('SELECT * FROM demo_requests ORDER BY created_at DESC, id DESC')->fetchAll(PDO::FETCH_ASSOC);
+}
+
 // ── Fetch data ─────────────────────────────────
 $subscribers = [];
+$requests = $authed ? demo_requests() : [];
 $total = 0;
 $todayCount = 0;
 if ($authed && file_exists(DB_FILE)) {
     $pdo = new PDO('sqlite:' . DB_FILE);
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    // A demo request can create the database before anyone has subscribed.
+    $pdo->exec("CREATE TABLE IF NOT EXISTS subscribers (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT NOT NULL, source TEXT DEFAULT 'website', ip TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)");
     $subscribers = $pdo->query("SELECT * FROM subscribers ORDER BY created_at DESC")->fetchAll(PDO::FETCH_ASSOC);
     $total = count($subscribers);
     $todayCount = (int)$pdo->query("SELECT COUNT(*) FROM subscribers WHERE DATE(created_at) = DATE('now')")->fetchColumn();
@@ -194,6 +221,32 @@ if ($authed && file_exists(DB_FILE)) {
       <div class="num"><?= $subscribers ? date('d M', strtotime($subscribers[count($subscribers)-1]['created_at'])) : '—' ?></div>
       <div class="lbl">First Sign-up</div>
     </div>
+  </div>
+
+  <div class="table-header">
+    <h2>Demo and Consulting Requests (<?= count($requests) ?>)</h2>
+    <a href="?export=requests" class="export-btn">Export CSV</a>
+  </div>
+  <div class="table-wrap" style="margin-bottom:36px;overflow-x:auto">
+    <?php if (!$requests): ?>
+      <div class="empty-state"><p>No requests yet.</p></div>
+    <?php else: ?>
+    <table>
+      <thead><tr><th>Name</th><th>Company</th><th>Email</th><th>Wants</th><th>Message</th><th>Date</th></tr></thead>
+      <tbody>
+        <?php foreach ($requests as $row): ?>
+        <tr>
+          <td><?= htmlspecialchars($row['name']) ?></td>
+          <td><?= htmlspecialchars($row['company']) ?></td>
+          <td class="email"><a href="mailto:<?= htmlspecialchars($row['email']) ?>"><?= htmlspecialchars($row['email']) ?></a></td>
+          <td><span class="badge"><?= htmlspecialchars($row['interest']) ?></span></td>
+          <td><?= nl2br(htmlspecialchars($row['message'])) ?></td>
+          <td><?= date('d M Y, H:i', strtotime($row['created_at'])) ?></td>
+        </tr>
+        <?php endforeach; ?>
+      </tbody>
+    </table>
+    <?php endif; ?>
   </div>
 
   <div class="table-header">

@@ -1,0 +1,305 @@
+// A small working Suite that visitors can click around in.
+//
+// All 20 screens read and change one shared state (S), so an action in one
+// module shows up in the others, like in the real product. Nothing is saved
+// and nothing leaves the browser.
+//
+// VIEWS[id]()   returns the screen of a module as HTML.
+// ACTIONS[name] changes S. Buttons call them with data-do="name:argument".
+// TOURS         are the guided stories; each step names the button to press.
+import { AREAS, MODULES, byId } from './suite-data.js';
+
+const TARGET = 180;
+const PEOPLE = {
+  sam: { name: 'Sam', job: 'Line operator', learning: 'Leak test' },
+  alex: { name: 'Alex', job: 'Assembler', learning: 'Torque station' },
+  jo: { name: 'Jo', job: 'Maintenance technician', learning: 'Robot service' },
+};
+const fresh = () => ({
+  line: 'run', count: 143, checks: 1, stops: 0, lost: 0,
+  wo: null, part: false, spare: 3, autoWork: true,
+  pts: [0.4, -0.7, 0.2, 1.1, -0.3, 0.6, -1.2, 0.1, 0.9, -0.4], lot: 'free', nc: null, scrap: 2,
+  order: 0, counted: false,
+  risk: { safety: false, customer: true, tool: false }, change: 0, rev: 'C', signed: false,
+  ideas: [['Move the label printer next to pack-out', 0, 25], ['Color-code the seal kits', 1, 10], ['Shorter changeover on Line 3', 1, 40]],
+  bids: false, care: 'price', award: null,
+  skills: { sam: [2, 1, 2], alex: [2, 0, 1], jo: [1, 2, 0] }, who: 'sam', off: 0,
+  tasks: [['Drawing approved', 2, true], ['Supplier parts approved', 5, false], ['Operators trained', 3, false], ['Trial run finished', 4, false]],
+  ask: null, measure: 'output', bar: null, access: 0, end: 90,
+  people: { crew: [2, 1, 2] }, feed: [],
+});
+let S = fresh(), at = 'mes', tour = null, news = new Set(), box, reduced;
+
+/* ── Small pieces of screen ─────────────────────────────────── */
+const btn = (act, label, o = {}) => `<button type="button" data-do="${act}" class="${o.main ? 'main' : ''}"${o.off ? ' disabled' : ''}${o.on != null ? ` aria-pressed="${o.on}"` : ''}>${label}</button>`;
+const go = (id, label) => btn(`open:${id}`, label ?? `Open ${byId[id].name}`);
+const pill = (kind, text) => `<span class="pill ${kind}">${text}</span>`;
+const row = (title, sub, end = '') => `<li><div><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</div><div class="end">${end}</div></li>`;
+const list = (...rows) => `<ul class="rows">${rows.filter(Boolean).join('')}</ul>`;
+const note = (text, more = '') => `<div class="say"><p>${text}</p>${more}</div>`;
+const tile = (act, label, value, sub) => `<button type="button" class="tile" data-do="${act}"><small>${label}</small><b>${value}</b><span>${sub}</span></button>`;
+const linePill = () => ({ run: pill('ok', 'Running'), down: pill('bad', 'Stopped'), hold: pill('bad', 'On hold') })[S.line];
+const lotPill = () => ({ free: pill('ok', 'Free to use'), hold: pill('bad', 'Blocked'), rework: pill('wait', 'In rework'), scrap: pill('off', 'Scrapped') })[S.lot];
+const tell = (id, text) => { S.feed.unshift([id, text]); if (id !== at) news.add(id); };
+const riskScore = () => 1 + S.risk.safety * 2 + S.risk.customer + S.risk.tool;
+const riskWord = () => (riskScore() > 3 ? 'High' : riskScore() > 1 ? 'Medium' : 'Low');
+const lineOutput = () => { const rate = [30, 34, 24].map((r, i) => r * S.people.crew[i]); const low = Math.min(...rate); return { rate, low, i: rate.indexOf(low) }; };
+const openTasks = () => S.tasks.filter((t) => !t[2]);
+
+/* ── Screens ────────────────────────────────────────────────── */
+const VIEWS = {
+  plan() {
+    const hours = 11 + (S.order >= 2 ? 4 : 0);
+    return `<h4>This week on Line 1</h4>${list(
+      row('Job 1041, valve body', '96 parts, in production', pill('ok', 'On time')),
+      row('Job 1044, housing', '60 parts, starts tomorrow', pill('ok', 'On time')),
+      S.order >= 2 && row('Job 1048, valve assembly', '24 parts for a new customer order', S.order === 2 ? btn('release', 'Send to production', { main: true }) : pill('ok', S.order >= 4 ? 'Built' : 'Released')))}
+      <div class="meter"><span>Hours planned</span><i><b style="width:${(hours / 16) * 100}%"></b></i><span>${hours} of 16</span></div>
+      ${S.order < 2 ? note('New jobs land here when a customer order is accepted.', go(S.order ? 'erp' : 'edi')) : ''}`;
+  },
+  mes() {
+    const checks = ['Scan the part', 'Tighten 4 bolts', 'Leak test', 'Visual check'];
+    if (S.line === 'down') return `<div class="top"><h4>Station 20, Line 1</h4>${linePill()}</div>${note(S.wo ? 'The line is stopped. A work order is already waiting for Maintenance.' : 'The line is stopped. Nobody was told, because the rule in Hub is off.', S.wo ? go('cmms') : btn('callhelp', 'Call Maintenance', { main: true }))}`;
+    if (S.line === 'hold') return `<div class="top"><h4>Station 20, Line 1</h4>${linePill()}</div>${note('A bad measurement put this line on hold. Quality has to decide first.', go('qms'))}`;
+    return `<div class="top"><h4>Station 20, Line 1</h4>${linePill()}</div>
+      <ol class="checks">${checks.map((c, i) => `<li class="${i < S.checks ? 'done' : ''}"><span>${c}</span>${i < S.checks ? pill('ok', 'Passed') : i === S.checks ? btn('check', i === 3 ? 'Pass and finish part' : 'Do this step', { main: true }) : pill('off', 'Next')}</li>`).join('')}</ol>
+      <div class="meter"><span>Parts today</span><i><b style="width:${Math.min(100, (S.count / TARGET) * 100)}%"></b></i><span>${S.count} of ${TARGET}</span></div>
+      <div class="acts">${S.order === 3 ? btn('build', 'Build order 1048', { main: true }) : ''}${btn('stop', 'Report a stop')}</div>
+      <p class="tiny">Work instruction: revision ${S.rev}</p>`;
+  },
+  spc() {
+    const n = S.pts.length, x = (i) => 40 + (i * 470) / 15, y = (v) => 85 - v * 19;
+    const last = S.pts[n - 1], bad = Math.abs(last) > 3;
+    return `<div class="top"><h4>Bore size, valve body</h4>${bad ? pill('bad', 'Out of limits') : pill('ok', 'In control')}</div>
+      <svg class="plot" viewBox="0 0 530 170" role="img" aria-label="Control chart, latest part ${bad ? 'outside' : 'inside'} the limits">
+        ${[3, -3].map((l) => `<path d="M40 ${y(l)}H512" stroke="#a3b0c4" stroke-width="1.5" stroke-dasharray="6 4"/>`).join('')}<path d="M40 85H512" stroke="#334155"/>
+        <text x="42" y="${y(3) - 6}">Upper limit</text><text x="42" y="${y(-3) + 16}">Lower limit</text>
+        <polyline points="${S.pts.map((v, i) => `${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="#818cf8" stroke-width="2"/>
+        ${S.pts.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="${Math.abs(v) > 3 ? 7 : 4.5}" fill="${Math.abs(v) > 3 ? '#f43f5e' : '#818cf8'}" stroke="#0d1117" stroke-width="2"/>`).join('')}</svg>
+      ${S.nc === 'open' ? note('One part is too big. The Suite has blocked the lot and told Quality.', go('qms')) : `<div class="acts">${btn('good', 'Measure a good part')}${btn('bad', 'Measure a bad part', { main: true })}</div>`}`;
+  },
+  sim() {
+    const o = lineOutput(), names = ['Machining', 'Assembly', 'Test and pack'];
+    return `<h4>What if we moved people?</h4><ul class="rows">${names.map((s, i) => `<li><div><b>${s}</b><small>${o.rate[i]} parts an hour${i === o.i ? ', this is the bottleneck' : ''}</small><i class="bar${i === o.i ? ' hot' : ''}"><b style="width:${Math.min(100, o.rate[i] / 1.2)}%"></b></i></div>
+      <div class="end step">${btn(`less:${i}`, '<span aria-hidden="true">−</span><span class="sr">One person fewer</span>', { off: S.people.crew[i] < 2 })}<output>${S.people.crew[i]} ${S.people.crew[i] === 1 ? 'person' : 'people'}</output>${btn(`more:${i}`, '<span aria-hidden="true">+</span><span class="sr">One person more</span>', { off: S.people.crew[i] > 3 })}</div></li>`).join('')}</ul>
+      <p class="big-num"><b>${o.low}</b> good parts an hour with ${S.people.crew.reduce((a, b) => a + b)} people</p>`;
+  },
+  qms() {
+    if (S.nc === 'open') return `<div class="top"><h4>Problem 0117: bore too big</h4>${pill('bad', 'Open')}</div>${list(
+      row('Found by', 'Process control, Line 1', go('spc', 'See the chart')), row('Affected stock', '12 parts, lot 88', lotPill()), row('Production', 'Line 1', linePill()))}
+      <p class="ask">What should happen to the 12 parts?</p><div class="acts">${btn('decide:rework', 'Rework them', { main: true })}${btn('decide:scrap', 'Scrap them')}${btn('decide:free', 'Release them')}</div>`;
+    return `<h4>Quality records</h4>${list(
+      S.nc && row('Problem 0117: bore too big', `Closed. Decision: ${{ free: 'release', rework: 'rework', scrap: 'scrap' }[S.nc]}`, pill('ok', 'Closed')),
+      row('Problem 0112: missing label', 'Closed last week', pill('ok', 'Closed')))}<div class="acts">${btn('bad', 'Report a problem', { main: true })}</div>`;
+  },
+  docs() {
+    const ready = S.change === 2 && S.rev === 'C';
+    return `<h4>Work instruction: valve assembly</h4>${list(
+      row('Revision D', S.rev === 'D' ? 'In use at every station' : ready ? 'Approved and ready to release' : 'Draft, waiting for the change to be approved', S.rev === 'D' ? pill('ok', 'In use') : ready ? btn('revise', 'Release it', { main: true }) : pill('wait', 'Draft')),
+      row('Revision C', S.rev === 'D' ? 'Withdrawn, kept for the record' : 'In use at every station', S.rev === 'D' ? pill('off', 'Withdrawn') : pill('ok', 'In use')))}
+      ${S.rev === 'D' ? note(S.signed ? 'You have read revision D. Your training record is up to date.' : 'Revision D is new. Please read it and sign off.', S.signed ? go('skills') : btn('sign', 'I have read it', { main: true })) : ready ? '' : note('A document only changes after the change behind it is approved.', go('moc'))}`;
+  },
+  moc() {
+    const q = [['safety', 'Does it affect safety?'], ['customer', 'Will the customer notice?'], ['tool', 'Does it need new tooling?']];
+    return `<div class="top"><h4>Change 031: new seal supplier</h4>${pill(riskScore() > 3 ? 'bad' : riskScore() > 1 ? 'wait' : 'ok', `${riskWord()} risk`)}</div>
+      <ul class="rows">${q.map(([k, t]) => `<li><div><b>${t}</b></div><div class="end">${btn(`risk:${k}`, S.risk[k] ? 'Yes' : 'No', { on: S.risk[k], off: S.change > 0 })}</div></li>`).join('')}</ul>
+      <p class="tiny">Needs approval from: ${['Quality', S.risk.customer && 'Customer contact', S.risk.tool && 'Engineering', S.risk.safety && 'Safety'].filter(Boolean).join(', ')}</p>
+      ${S.change === 0 ? `<div class="acts">${btn('send', 'Send for approval', { main: true })}</div>` : S.change === 1 ? note('Sent. The request is in the Hub inbox.', go('hub')) : S.rev === 'C' ? note('Approved. The new instruction can be released.', go('docs')) : note('Done. The instruction is released and the change is in place.')}`;
+  },
+  ci() {
+    const cols = ['Ideas', 'Trying it', 'Working'], saved = S.ideas.filter((i) => i[1] === 2).reduce((a, i) => a + i[2], 0);
+    return `<div class="board">${cols.map((c, k) => `<div><h4>${c}</h4>${S.ideas.map(([t, col, min], i) => (col === k ? `<article><b>${t}</b><small>${min} min a day</small>${k < 2 ? btn(`idea:${i}`, k ? 'It works' : 'Try it') : pill('ok', 'Saved')}</article>` : '')).join('')}</div>`).join('')}</div><p class="big-num"><b>${saved}</b> minutes saved every day</p>`;
+  },
+  erp() {
+    return `<h4>Customer orders</h4>${list(
+      S.order >= 1 && row('Order 1048', '24 valve assemblies, due Friday', S.order === 1 ? btn('job', 'Accept and plan it', { main: true }) : pill(S.order === 6 ? 'ok' : 'wait', ['', '', 'Planned', 'In production', 'Built', 'Packed', 'Shipped'][S.order])),
+      row('Order 1044', '60 housings, due next week', pill('wait', 'Planned')), row('Order 1041', '96 valve bodies, due Thursday', pill('wait', 'In production')))}
+      ${S.order === 0 ? note('Orders can arrive by themselves from your customer\'s system.', go('edi')) : ''}
+      ${S.spare < 3 ? note(`Spare belts are down to ${S.spare}. A purchase request was drafted for you.`) : ''}`;
+  },
+  wms() {
+    const blocked = S.lot === 'hold';
+    return `<h4>Stock</h4>${list(
+      row('Valve bodies, lot 88', 'Shelf A-04, 12 parts', lotPill()), row('Drive belts', 'Shelf C-11, spare parts', `<span>${S.spare} left</span>`),
+      row('Seal kits', S.counted ? 'Shelf B-02, counted just now' : 'Shelf B-02, last counted 34 days ago', S.counted ? pill('ok', '118 counted') : btn('counted', 'Count them')))}
+      ${S.order === 4 ? note(blocked ? 'Order 1048 is built, but part of its stock is blocked. Quality has to decide first.' : 'Order 1048 is built and ready to pack.', blocked ? go('qms') : btn('pack', 'Pack and label order 1048', { main: true })) : S.order === 5 ? note('Order 1048 is packed. Tell the customer it is coming.', go('edi')) : blocked ? note('Nobody can pick lot 88 while it is blocked.', go('qms')) : ''}`;
+  },
+  edi() {
+    return `<h4>Messages with your customer</h4>${list(
+      S.order >= 6 && row('Shipping notice 1048', 'Sent, matches the pallet label', pill('ok', 'Delivered')), S.order >= 2 && row('Order confirmation 1048', 'Sent when the order was accepted', pill('ok', 'Delivered')),
+      S.order >= 1 && row('Purchase order 1048', '24 valve assemblies, due Friday', pill('ok', 'Received')), row('Forecast, next 8 weeks', 'Received this morning', pill('ok', 'Received')))}
+      ${S.order === 0 ? `<div class="acts">${btn('receive', 'Receive a customer order', { main: true })}</div>` : S.order === 1 ? note('Order 1048 is waiting to be accepted.', go('erp')) : S.order === 5 ? `<div class="acts">${btn('notice', 'Send the shipping notice', { main: true })}</div>` : ''}`;
+  },
+  sourcing() {
+    const bids = [['Supplier A', 4.1, 98, 99], ['Supplier B', 3.6, 88, 95], ['Supplier C', 3.9, 96, 99.6]];
+    if (!S.bids) return `<h4>Quote request: seal kits</h4>${list(...bids.map(([n]) => row(n, 'Bid received', pill('off', 'Sealed'))))}<div class="acts">${btn('bids', 'Open all bids', { main: true })}</div><p class="tiny">Nobody can see a price until the closing time.</p>`;
+    const rank = { price: (b) => b[1], delivery: (b) => -b[2], quality: (b) => -b[3] }[S.care], order = [...bids].sort((a, b) => rank(a) - rank(b));
+    return `<h4>What matters most?</h4><div class="acts">${['price', 'delivery', 'quality'].map((c) => btn(`care:${c}`, c[0].toUpperCase() + c.slice(1), { on: S.care === c })).join('')}</div>${list(...order.map((b, i) => row(`${b[0]}${i ? '' : ', best match'}`, `$${b[1].toFixed(2)} each, ${b[2]}% on time, ${b[3]}% good parts`, S.award === b[0] ? pill('ok', 'Chosen') : btn(`award:${b[0]}`, 'Choose', { main: !i && !S.award }))))}`;
+  },
+  cmms() {
+    if (!S.wo) return `<h4>Work orders</h4>${list(row('Grease the Line 2 conveyor', 'Planned for Saturday, when the line is free', pill('off', 'Planned')))}${note('Nothing is broken. Stop a line in Production and watch a work order appear.', go('mes'))}`;
+    return `<div class="top"><h4>Work order 552: Line 1 conveyor</h4>${pill(S.wo === 'done' ? 'ok' : S.wo === 'started' ? 'wait' : 'bad', { open: 'New', started: 'Jo is on it', done: 'Finished' }[S.wo])}</div>${list(
+      row('Reason', 'Drive belt slipping, reported by the operator'), row('Spare part', S.part ? 'Belt taken from shelf C-11' : `Drive belt, ${S.spare} in stock`, S.wo === 'started' && !S.part ? btn('part', 'Use one belt', { main: true }) : S.part ? pill('ok', 'Issued') : ''))}
+      <div class="acts">${S.wo === 'open' ? btn('start', 'Start the repair', { main: true }) : ''}${S.wo === 'started' ? btn('finish', 'Finish and restart the line', { main: S.part, off: !S.part }) : ''}${S.wo === 'done' ? go('dashboard', 'See the result in Command') : ''}</div>`;
+  },
+  skills() {
+    const words = ['Not yet', 'Learning', 'Qualified'], st = ['Assembly', 'Leak test', 'Pack-out'], here = (id) => !(id === 'sam' && S.off === 2);
+    const gaps = st.filter((_, i) => !Object.keys(PEOPLE).some((p) => here(p) && S.skills[p][i] === 2));
+    return `<h4>Who can run what? Tap a box to change it.</h4><div class="grid4"><span></span>${st.map((s) => `<b>${s}</b>`).join('')}${Object.keys(PEOPLE).map((p) => `<b>${PEOPLE[p].name}${here(p) ? '' : '<small>Off Friday</small>'}</b>${st.map((_, i) => `<button type="button" class="lv${S.skills[p][i]}" data-do="skill:${p}.${i}" aria-label="${PEOPLE[p].name}, ${st[i]}: ${words[S.skills[p][i]]}">${words[S.skills[p][i]]}</button>`).join('')}`).join('')}</div>
+      ${note(gaps.length ? `Nobody here on Friday is qualified for: ${gaps.join(', ')}.` : 'Every station is covered on Friday.')}${S.signed ? '<p class="tiny">Your sign-off for instruction revision D is on record.</p>' : ''}`;
+  },
+  hr() {
+    const p = PEOPLE[S.who];
+    return `<div class="acts">${Object.entries(PEOPLE).map(([k, v]) => btn(`who:${k}`, v.name, { on: S.who === k })).join('')}</div><h4>${p.name}, ${p.job.toLowerCase()}</h4>${list(
+      row('Learning now', p.learning), row('Next review', 'In 6 weeks, with notes from the year'),
+      S.who === 'sam' ? row('Day off', 'Asked for this Friday', S.off === 2 ? pill('ok', 'Approved') : btn('off', 'Approve', { main: true })) : row('Day off', 'No open requests'))}${S.off === 2 && S.who === 'sam' ? note('Skills now checks that Friday is still covered.', go('skills')) : ''}`;
+  },
+  pmo() {
+    const late = openTasks().reduce((a, t) => a + t[1], 0), done = S.tasks.length - openTasks().length;
+    return `<div class="top"><h4>Launch: valve assembly, version 2</h4>${late <= 7 ? pill('ok', 'On track') : pill('wait', 'Tight')}</div><ul class="rows">${S.tasks.map(([t, d, ok], i) => `<li><div><b>${t}</b><small>${ok ? 'Done' : `${d} days of work left`}</small></div><div class="end">${btn(`task:${i}`, ok ? 'Reopen' : 'Mark done', { main: !ok })}</div></li>`).join('')}</ul>
+      <div class="meter"><span>Ready</span><i><b style="width:${(done / S.tasks.length) * 100}%"></b></i><span>${late ? `${late} days left` : 'Ready to launch'}</span></div>`;
+  },
+  dashboard() {
+    const a = { line: S.line === 'run' ? [S.stops ? `Line 1 is running again. It lost ${S.lost} minutes to a slipping belt.` : 'Line 1 is running. There were no stops today.', 'mes'] : S.line === 'down' ? ['Line 1 stopped because the drive belt slipped.', S.wo ? 'cmms' : 'mes'] : ['Line 1 is on hold because one part measured too big.', 'qms'],
+      order: S.lot === 'hold' ? ['Order 1041 is at risk. 12 of its parts are blocked in lot 88.', 'wms'] : S.order && S.order < 6 ? ['No order is late. Order 1048 is on its way and due Friday.', 'erp'] : ['No order is at risk today.', 'erp'] }[S.ask];
+    return `<h4>Good morning. Here is your plant.</h4><div class="tiles">${tile('open:mes', 'Line 1', { run: 'Running', down: 'Stopped', hold: 'On hold' }[S.line], S.lost ? `${S.lost} min lost today` : 'No time lost today')}${tile('open:mes', 'Parts today', S.count, `Target ${TARGET}`)}${tile('open:qms', 'Quality', S.nc === 'open' ? '1 open' : 'All clear', S.lot === 'hold' ? 'Lot 88 is blocked' : 'No stock on hold')}${tile('open:erp', 'Order 1048', ['Not here yet', 'New', 'Planned', 'Released', 'Built', 'Packed', 'Shipped'][S.order], S.order ? 'Due Friday' : 'Try Customer data')}</div>
+      <p class="ask">Ask a question</p><div class="acts">${btn('ask:line', 'How is Line 1 doing?', { on: S.ask === 'line' })}${btn('ask:order', 'Is any order at risk?', { on: S.ask === 'order' })}</div>${a ? note(a[0], go(a[1], `Source: ${byId[a[1]].name}`)) : ''}`;
+  },
+  data() {
+    const d = { output: [168, 174, 151, 180, S.count], scrap: [3, 1, 6, 2, S.scrap], lost: [8, 0, 34, 5, S.lost] }[S.measure], unit = { output: 'parts', scrap: 'parts', lost: 'minutes' }[S.measure], top = Math.max(...d, 1), days = ['Mon', 'Tue', 'Wed', 'Thu', 'Today'];
+    const why = { output: ['A normal day.', 'A normal day.', 'A 34-minute stop held the line back.', 'Best day this week.', 'Still counting.'], scrap: ['Setup parts.', 'Setup parts.', 'A worn drill, found by Process control.', 'Setup parts.', S.lot === 'scrap' ? 'Lot 88 was scrapped.' : 'Setup parts.'], lost: ['Changeover.', 'No stops.', 'A sensor failed on Line 1.', 'Changeover.', S.lost ? 'A drive belt slipped on Line 1.' : 'No stops so far.'] }[S.measure];
+    return `<div class="acts">${[['output', 'Parts made'], ['scrap', 'Scrap'], ['lost', 'Minutes lost']].map(([k, t]) => btn(`measure:${k}`, t, { on: S.measure === k })).join('')}</div><div class="cols">${d.map((v, i) => `<button type="button" data-do="bar:${i}" aria-pressed="${S.bar === i}" aria-label="${days[i]}: ${v} ${unit}"><span>${v}</span><i style="height:${(v / top) * 108 + 2}px"></i><small>${days[i]}</small></button>`).join('')}</div>${note(S.bar == null ? 'Tap a column to see what was behind it.' : `${days[S.bar]}: ${d[S.bar]} ${unit}. ${why[S.bar]}`)}`;
+  },
+  hub() {
+    const inbox = [S.change === 1 && row('Approve change 031', `New seal supplier, ${riskWord().toLowerCase()} risk`, btn('approve', 'Approve', { main: true })), S.access === 0 && row('Access request', 'Dana would like to use Warehouse', go('core', 'Review')), S.off === 0 && row('Day off', 'Sam asked for Friday', go('hr', 'Review'))].filter(Boolean);
+    return `<h4>Your inbox</h4>${inbox.length ? list(...inbox) : note('Nothing is waiting for you.')}<h4>A rule you can switch</h4>${list(row('When a line stops, open a work order', S.autoWork ? 'On: Maintenance hears about it at once' : 'Off: someone has to call', btn('rule', S.autoWork ? 'On' : 'Off', { on: S.autoWork })))}`;
+  },
+  core() {
+    return `<h4>Access requests</h4>${list(row('Dana, new warehouse lead', S.access ? `Can use Warehouse for ${S.end} days` : 'Asks for: Warehouse', S.access ? pill('ok', 'Approved') : pill('wait', 'Waiting')))}
+      ${S.access ? note('Dana can sign in now. You will get a reminder before the access ends.', btn('revoke', 'Take access away')) : `<p class="ask">For how long?</p><div class="acts">${[30, 90, 365].map((d) => btn(`end:${d}`, d === 365 ? '1 year' : `${d} days`, { on: S.end === d })).join('')}</div><div class="acts">${btn('grant', 'Approve', { main: true })}</div>`}`;
+  },
+};
+
+/* ── What the buttons do ────────────────────────────────────── */
+const ACTIONS = {
+  check() { if (++S.checks > 3) { S.checks = 0; S.count++; tell('mes', `Part finished. That makes ${S.count} today.`); } },
+  stop() { S.line = 'down'; S.stops++; S.part = false; tell('dashboard', 'Line 1 shows as stopped.'); if (S.autoWork) ACTIONS.callhelp(); else { S.wo = null; tell('hub', 'The rule is off, so nobody was called.'); } },
+  callhelp() { S.wo = 'open'; tell('cmms', 'Work order 552 opened for the Line 1 conveyor.'); },
+  start() { S.wo = 'started'; tell('mes', 'Jo is on the way to Line 1.'); },
+  part() { S.part = true; S.spare = Math.max(0, S.spare - 1); tell('wms', `One drive belt issued, ${S.spare} left.`); tell('erp', 'Purchase request drafted for new belts.'); if (!S.spare) S.spare = 3; },
+  finish() { S.wo = 'done'; S.line = S.nc === 'open' ? 'hold' : 'run'; S.lost += 12; tell('mes', S.line === 'run' ? 'Line 1 is running again.' : 'Repaired, but still on hold for Quality.'); tell('data', '12 minutes of lost time recorded.'); },
+  good() { S.pts.push([0.3, -0.8, 1.2, -0.2, 0.7, -1.1][S.pts.length % 6]); if (S.pts.length > 16) S.pts.shift(); },
+  bad() { if (S.nc === 'open') return; S.pts.push(3.9); if (S.pts.length > 16) S.pts.shift(); S.nc = 'open'; S.lot = 'hold'; if (S.line === 'run') S.line = 'hold'; tell('mes', 'Line 1 is on hold.'); tell('wms', 'Lot 88 is blocked, 12 parts.'); tell('qms', 'Problem 0117 opened with the chart attached.'); },
+  decide(how) { S.nc = how; S.lot = how; S.pts.push(0.2); if (S.pts.length > 16) S.pts.shift(); if (how === 'scrap') { S.scrap += 12; tell('data', '12 scrapped parts recorded.'); } if (S.line === 'hold') S.line = 'run'; tell('wms', { free: 'Lot 88 is free to use again.', rework: 'Lot 88 moved to rework.', scrap: 'Lot 88 taken out of stock.' }[how]); tell('mes', 'Line 1 may run again.'); },
+  receive() { S.order = 1; tell('erp', 'New customer order 1048.'); },
+  job() { S.order = 2; tell('plan', 'Job 1048 is ready to plan.'); tell('edi', 'Order confirmation sent to the customer.'); },
+  release() { S.order = 3; tell('mes', 'Job 1048 is waiting at Line 1.'); },
+  build() { S.order = 4; S.count += 24; tell('wms', '24 valve assemblies are ready to pack.'); tell('dashboard', `Parts today went up to ${S.count}.`); },
+  pack() { S.order = 5; tell('edi', 'Pallet label printed. The shipping notice is ready.'); },
+  notice() { S.order = 6; tell('erp', 'Order 1048 marked as shipped.'); tell('dashboard', 'Order 1048 shows as shipped.'); },
+  counted() { S.counted = true; tell('erp', 'Seal kit stock corrected to 118.'); },
+  risk(k) { S.risk[k] = !S.risk[k]; },
+  send() { S.change = 1; tell('hub', 'Change 031 is waiting for approval.'); },
+  approve() { S.change = 2; tell('docs', 'Instruction revision D can be released.'); tell('moc', 'Change 031 was approved.'); },
+  revise() { S.rev = 'D'; tell('mes', 'Stations now show revision D.'); tell('moc', 'Change 031 is in place.'); },
+  sign() { S.signed = true; tell('skills', 'Your sign-off is on record.'); },
+  idea(i) { const x = S.ideas[i]; x[1]++; if (x[1] === 2) tell('dashboard', `An idea now saves ${x[2]} minutes a day.`); },
+  bids() { S.bids = true; }, care(c) { S.care = c; },
+  award(s) { S.award = s; tell('erp', `Purchase order drafted for ${s}.`); if (!S.change) tell('moc', 'A new supplier needs a change review.'); },
+  less(i) { S.people.crew[i]--; }, more(i) { S.people.crew[i]++; },
+  skill(k) { const [p, i] = k.split('.'); S.skills[p][i] = (S.skills[p][i] + 1) % 3; if (S.skills[p][i] === 2) tell('mes', `${PEOPLE[p].name} can now sign in at this station.`); },
+  who(k) { S.who = k; }, off() { S.off = 2; tell('skills', 'Sam is off on Friday. Coverage checked.'); },
+  task(i) { S.tasks[i][2] = !S.tasks[i][2]; if (!openTasks().length) tell('dashboard', 'Valve assembly, version 2 is ready to launch.'); },
+  ask(q) { S.ask = q; }, measure(m) { S.measure = m; S.bar = null; }, bar(i) { S.bar = +i; },
+  rule() { S.autoWork = !S.autoWork; },
+  end(d) { S.end = +d; }, grant() { S.access = 1; tell('wms', 'Dana can sign in to Warehouse.'); }, revoke() { S.access = 0; tell('wms', 'Dana\'s access has ended.'); },
+};
+
+/* ── Guided stories ─────────────────────────────────────────── */
+const TOURS = {
+  repair: { name: 'A machine breaks', from: 'mes', end: 'Fixed. Six modules were kept up to date, and nobody typed anything twice.', steps: [
+    ['stop', 'You run Line 1 and the conveyor stops. Press “Report a stop”.'], ['open:cmms', 'Maintenance already knows. Open Maintenance.'], ['start', 'You are Jo, the technician. Start the repair.'],
+    ['part', 'The belt is worn. Take a new one from stock.'], ['finish', 'Belt fitted. Restart the line.'], ['open:dashboard', 'Now see what the plant manager sees. Open Command.'], ['ask:line', 'Ask how Line 1 is doing.']] },
+  bad: { name: 'A bad part turns up', from: 'spc', end: 'The bad parts never reached a customer.', steps: [
+    ['bad', 'You are checking bore sizes. Measure a bad part.'], ['open:wms', 'The parts are already blocked. Look in Warehouse.'], ['open:qms', 'Someone has to decide. Open Quality.'], ['decide:rework', 'Send the 12 parts to rework.'], ['open:mes', 'Open Production to see that the line may run again.']] },
+  order: { name: 'An order comes in', from: 'edi', end: 'Shipped, from first message to last, without retyping a thing.', steps: [
+    ['receive', 'Your customer sends an order. Receive it.'], ['open:erp', 'It is now in Orders. Go there.'], ['job', 'Accept the order.'], ['open:plan', 'Planning has a new job. Open it.'], ['release', 'Send the job to production.'], ['open:mes', 'Off to the shop floor. Open Production.'], ['build', 'Build the order.'], ['open:wms', 'Open Warehouse to pack it.'], ['pack', 'Pack it and print the label.'], ['open:edi', 'Back to Customer data.'], ['notice', 'Tell your customer it is on the way.']] },
+};
+
+/* ── Drawing ────────────────────────────────────────────────── */
+const icon = (id) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${byId[id].icon}"/></svg>`;
+const $ = (s) => box.querySelector(s);
+
+function guideBar() {
+  if (!tour) return `<p><b>New here?</b> Follow a short story, or just click around.</p><div class="acts">${Object.entries(TOURS).map(([k, t]) => `<button type="button" data-tour="${k}">${t.name}</button>`).join('')}</div>`;
+  const t = TOURS[tour.id], done = tour.i >= t.steps.length;
+  return `<p><b>${done ? 'Done' : `Step ${tour.i + 1} of ${t.steps.length}`}</b> ${done ? t.end : t.steps[tour.i][1]}</p><div class="acts"><button type="button" data-tour="">${done ? 'Try something else' : 'Leave the story'}</button></div>`;
+}
+function draw(moved) {
+  const m = byId[at], key = box.contains(document.activeElement) && document.activeElement.dataset.do;
+  $('.guide').innerHTML = guideBar();
+  $('.guide').classList.toggle('on', !!tour);
+  for (const b of box.querySelectorAll('.nav button')) {
+    const id = b.dataset.do.slice(5), fresh = news.has(id);
+    b.setAttribute('aria-pressed', id === at);
+    b.classList.toggle('new', fresh);
+    b.querySelector('.sr').textContent = fresh ? ', new activity' : '';
+  }
+  const sel = $('.nav-small select');
+  for (const o of sel.options) o.textContent = byId[o.value].name + (news.has(o.value) ? ' (new)' : '');
+  sel.value = at;
+  $('.head').innerHTML = `${icon(at)}<div><h3>${m.name}${m.abbr ? `<small>${m.abbr}</small>` : ''}</h3><p>${m.line}</p></div>`;
+  const s = $('.view');
+  s.innerHTML = VIEWS[at]();
+  if (moved && !reduced) { s.classList.remove('swap'); void s.offsetWidth; s.classList.add('swap'); }
+  $('.feed ol').innerHTML = S.feed.length ? S.feed.slice(0, 5).map(([id, text]) => `<li><button type="button" data-do="open:${id}">${icon(id)}<span><b>${byId[id].name}</b>${text}</span></button></li>`).join('') : '<li class="none">Nothing yet. Press a button in a module and watch who hears about it.</li>';
+  $('.does ul').innerHTML = m.does.map((d) => `<li>${d}</li>`).join('');
+  box.querySelectorAll('.next').forEach((e) => e.classList.remove('next'));
+  let want = tour && TOURS[tour.id].steps[tour.i]?.[0];
+  if (want && !want.startsWith('open:') && !$(`.view [data-do="${want}"]`)) {
+    // The visitor wandered off: point back to the module this step is in.
+    const { steps, from } = TOURS[tour.id];
+    want = steps.slice(0, tour.i).map((x) => x[0]).filter((x) => x.startsWith('open:')).pop() ?? `open:${from}`;
+  }
+  if (want) box.querySelectorAll(`.view [data-do="${want}"], .nav [data-do="${want}"], .nav-small [data-do="${want}"]`).forEach((e) => e.classList.add('next'));
+  // On a phone the module buttons are a menu, so the story offers its own button.
+  const hop = $('.guide .acts');
+  if (want?.startsWith('open:') && !$(`.view [data-do="${want}"]`)) hop.insertAdjacentHTML('afterbegin', `<button type="button" class="next phone-only" data-do="${want}">Open ${byId[want.slice(5)].name}</button>`);
+  if (key) (box.querySelector(`.view [data-do="${key}"]:not(:disabled), .nav [data-do="${key}"]`) || s).focus({ preventScroll: true });
+}
+function act(what) {
+  const cut = what.indexOf(':'), name = cut < 0 ? what : what.slice(0, cut), arg = cut < 0 ? '' : what.slice(cut + 1);
+  const moved = name === 'open' && arg !== at;
+  if (name === 'open') { at = arg; news.delete(at); } else ACTIONS[name](arg);
+  if (tour) {
+    const steps = TOURS[tour.id].steps, want = steps[tour.i]?.[0];
+    if (want === what || (want?.startsWith('decide:') && name === 'decide')) tour.i++;
+  }
+  draw(moved);
+}
+function begin(id) {
+  S = fresh(); news = new Set(); tour = id ? { id, i: 0 } : null;
+  if (id) at = TOURS[id].from;
+  draw(true);
+}
+
+export function openModule(id) { if (id !== at) act(`open:${id}`); }
+export function startApp(el, opts) {
+  box = el; reduced = opts.reduced;
+  box.innerHTML = `<div class="app-bar"><svg aria-hidden="true"><use href="#mark"/></svg><b>Orpulus Suite</b><span>Sample plant</span><button type="button" class="again">Start over</button></div>
+    <div class="guide" aria-live="polite"></div>
+    <div class="nav">${AREAS.map((a) => `<div role="group" aria-label="${a.name}"><h4>${a.name}</h4>${MODULES.filter((m) => m.area === a.id).map((m) => `<button type="button" data-do="open:${m.id}">${icon(m.id)}<span>${m.name}<span class="sr"></span></span></button>`).join('')}</div>`).join('')}</div>
+    <div class="nav-small"><label for="module-pick">Module</label><select id="module-pick">${AREAS.map((a) => `<optgroup label="${a.name}">${MODULES.filter((m) => m.area === a.id).map((m) => `<option value="${m.id}">${m.name}</option>`).join('')}</optgroup>`).join('')}</select></div>
+    <div class="work"><div class="main-pane"><div class="head"></div><div class="view" tabindex="-1"></div></div>
+      <aside class="feed"><h4>Who heard about it</h4><ol aria-live="polite"></ol></aside></div>
+    <div class="does"><h4>In the full module</h4><ul></ul></div>`;
+  box.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.classList.contains('again')) begin(null);
+    else if (b.dataset.tour != null) begin(b.dataset.tour || null);
+    else if (b.dataset.do) act(b.dataset.do);
+  });
+  $('#module-pick').addEventListener('change', (e) => act(`open:${e.target.value}`));
+  draw();
+}
