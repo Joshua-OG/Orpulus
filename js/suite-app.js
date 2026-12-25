@@ -289,7 +289,7 @@ function begin(id) {
 export function openModule(id) { if (id !== at) act(`open:${id}`); }
 export function startApp(el, opts) {
   box = el; reduced = opts.reduced;
-  box.innerHTML = `<div class="app-bar"><svg aria-hidden="true"><use href="#mark"/></svg><b>Orpulus Suite</b><div class="goal"></div><button type="button" class="again">Start over</button></div>
+  box.innerHTML = `<div class="app-bar"><svg aria-hidden="true"><use href="#mark"/></svg><b>Orpulus Suite</b><div class="goal"></div><span class="clock"></span><button type="button" class="again">Start over</button><span class="me" title="You are signed in as a visitor">You</span></div>
     <div class="guide" aria-live="polite"></div>
     <div class="nav">${AREAS.map((a) => `<div role="group" aria-label="${a.name}"><h4>${a.name}</h4>${MODULES.filter((m) => m.area === a.id).map((m) => `<button type="button" data-do="open:${m.id}">${icon(m.id)}<span>${m.name}<span class="sr"></span></span></button>`).join('')}</div>`).join('')}</div>
     <div class="nav-small"><label for="module-pick">Module</label><select id="module-pick">${AREAS.map((a) => `<optgroup label="${a.name}">${MODULES.filter((m) => m.area === a.id).map((m) => `<option value="${m.id}">${m.name}</option>`).join('')}</optgroup>`).join('')}</select></div>
@@ -303,6 +303,8 @@ export function startApp(el, opts) {
     else if (b.dataset.tour != null) begin(b.dataset.tour || null);
     else if (b.dataset.do) act(b.dataset.do);
   });
+  const time = () => { $('.clock').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
+  time(); setInterval(time, 20000);
   $('#module-pick').addEventListener('change', (e) => act(`open:${e.target.value}`));
   draw();
 }

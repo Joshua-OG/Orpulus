@@ -1,0 +1,19 @@
+/* Orpulus brand values. Import this file, then use var(--orpulus-indigo) and so on. */
+:root {
+  --orpulus-indigo: #4F46E5;
+  --orpulus-indigo-light: #818CF8;
+  --orpulus-cyan: #22D3EE;
+  --orpulus-night: #07090F;
+  --orpulus-surface: #0D1117;
+  --orpulus-raised: #1A2332;
+  --orpulus-ink: #0F172A;
+  --orpulus-slate: #475569;
+  --orpulus-mist: #E2E8F0;
+  --orpulus-paper: #F8FAFC;
+  --orpulus-good: #10B981;
+  --orpulus-warning: #F59E0B;
+  --orpulus-problem: #F43F5E;
+  --orpulus-heading: "Space Grotesk", "Segoe UI", sans-serif;
+  --orpulus-body: Inter, "Segoe UI", Arial, sans-serif;
+  --orpulus-code: "JetBrains Mono", Consolas, monospace;
+}

@@ -28,8 +28,10 @@ addEventListener('keydown', (e) => {
 const needle = $('#gauge i');
 const links = $$('#menu a:not(.btn)').map((a) => [a, $(a.hash)]);
 let queued = false;
+const topBar = $('#top-bar');
 function onScroll() {
   queued = false;
+  topBar.classList.toggle('clear', scrollY < 40);
   const max = document.documentElement.scrollHeight - innerHeight;
   needle.style.transform = `translateY(${(scrollY / Math.max(1, max)) * (innerHeight - 103)}px)`;
   let current = null;
