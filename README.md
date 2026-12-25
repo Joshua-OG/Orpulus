@@ -26,7 +26,7 @@ Open http://localhost:8000. The page needs a server (not `file://`) because it u
 | `video/` | Five looping films and their preview pictures |
 | `tools/films/` | The 3D scenes behind the films, and `render.js` to make them again. Not needed on the server |
 | `js/vendor/` | three.js, trimmed to what the scene uses. `three-entry.js` explains how to rebuild it |
-| `api/demo.php` | Saves demo and consulting requests |
+| `api/demo.php` | Saves demo and consulting requests, and emails them |
 | `api/subscribe.php` | The earlier mailing-list sign-up. Nothing on the page uses it now |
 | `admin/` | Requests and subscribers, with CSV export |
 
@@ -34,6 +34,6 @@ Open http://localhost:8000. The page needs a server (not `file://`) because it u
 
 - Set the `ORPULUS_ADMIN_PASSWORD` environment variable on the server. The fallback in `admin/index.php` is public.
 - The web server must be able to write to `db/` and must not serve it. `db/.htaccess` handles Apache; on nginx, add `location /db/ { deny all; }`.
-- Requests are saved, not emailed. Check `/admin/`.
+- Requests are saved and emailed. Put the recipients in `orpulus-notify.txt`, one per line, in the folder above the web root. Mail goes out through the server's `api/livetrader/mailer.php`, which is not in this repo; without either file, requests are only saved.
 
 Fonts and three.js are under open licenses, kept next to the files.

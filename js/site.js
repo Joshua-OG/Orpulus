@@ -107,7 +107,7 @@ form.addEventListener('submit', async (e) => {
     form.reset();
     try { sessionStorage.removeItem(KEY); } catch { /* fine */ }
   } catch (err) {
-    say(err.shown ? err.message : 'Your request did not go through. Please email hello@orpulus.com and we will take it from there.');
+    say(err.shown ? err.message : 'Your request did not go through. Please email info@orpulus.com and we will take it from there.');
   } finally {
     btn.disabled = false; btn.textContent = 'Send request';
   }
