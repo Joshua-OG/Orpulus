@@ -101,7 +101,7 @@ export function startMap({ icon, reduced }) {
   play.textContent = playing ? 'Pause' : 'Play';
   new IntersectionObserver((es) => {
     seen = es.at(-1).isIntersecting;
-    map.classList.toggle('still', !seen);
+    map.classList.toggle('resting', !seen);
     if (seen && playing) { clearTimeout(wait); wait = setTimeout(() => moveTo((step + 1) % flow.steps.length), 1200); } else clearTimeout(wait);
   }, { threshold: 0.25 }).observe(map);
   show('ship');
