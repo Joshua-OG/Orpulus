@@ -26,7 +26,7 @@ Open http://localhost:8000. The page needs a server (not `file://`) because it u
 | `video/` | Five looping films and their preview pictures |
 | `tools/films/` | The 3D scenes behind the films, and `render.js` to make them again. Not needed on the server |
 | `js/vendor/` | three.js, trimmed to what the scene uses. `three-entry.js` explains how to rebuild it |
-| `api/demo.php` | Saves demo and consulting requests, and emails them |
+| `api/demo.php` | Saves demo and consulting requests, emails them, and sends the visitor a confirmation |
 | `api/subscribe.php` | The earlier mailing-list sign-up. Nothing on the page uses it now |
 | `admin/` | Requests and subscribers, with CSV export |
 

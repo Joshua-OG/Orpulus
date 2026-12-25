@@ -4,6 +4,7 @@
  * Accepts: POST JSON { name, company, email, interest, message, website }
  * Stores to: demo_requests table in ../db/subscribers.db (see admin/)
  * Emails each request to the addresses in orpulus-notify.txt (see notify() below).
+ * Sends the visitor a short confirmation (see confirm()).
  * "website" is a trap field: people never see it, so anything in it is spam.
  */
 
@@ -21,7 +22,7 @@ $data = json_decode(file_get_contents('php://input', false, null, 0, 20000), tru
 if (!is_array($data)) reply(400, false, 'The request could not be read.');
 
 $text = fn(string $k): string => is_string($data[$k] ?? null) ? trim($data[$k]) : '';
-$thanks = 'Thank you. Your request is in, and we will reply by email.';
+$thanks = 'Thank you. Your request is in, and we will get back to you within a week.';
 if ($text('website') !== '') reply(200, true, $thanks);
 
 [$name, $company, $email, $message] = [$text('name'), $text('company'), strtolower($text('email')), $text('message')];
@@ -56,6 +57,12 @@ try {
 
     $pdo->prepare('INSERT INTO demo_requests (name, company, email, interest, message, ip) VALUES (?, ?, ?, ?, ?, ?)')
         ->execute([$name, $company, $email, $interest, $message, $ip]);
+
+    // Anyone can type someone else's address, so confirm once per address per day, and at most 20 an hour.
+    $sameAddress = $pdo->prepare("SELECT COUNT(*) FROM demo_requests WHERE email = ? AND created_at > datetime('now', '-1 day')");
+    $sameAddress->execute([$email]);
+    $lastHour = (int)$pdo->query("SELECT COUNT(*) FROM demo_requests WHERE created_at > datetime('now', '-1 hour')")->fetchColumn();
+    $confirm = (int)$sameAddress->fetchColumn() === 1 && $lastHour <= 20;
 } catch (Throwable $e) {
     error_log('Orpulus demo request error: ' . $e->getMessage());
     reply(500, false, 'Server error.');
@@ -71,6 +78,11 @@ try {
     notify($name, $company, $email, $interest, $message);
 } catch (Throwable $e) {
     error_log('Orpulus demo notification error: ' . $e->getMessage());
+}
+try {
+    if ($confirm) confirm($name, $email);
+} catch (Throwable $e) {
+    error_log('Orpulus demo confirmation error: ' . $e->getMessage());
 }
 
 /**
@@ -107,18 +119,50 @@ function notify(string $name, string $company, string $email, string $interest, 
     foreach ($to as $address) {
         // Brevo gets a reply-to, so pressing Reply reaches the visitor.
         [$ok, $error] = lt_mail_transport() === 'brevo_api'
-            ? brevo_send($address, $email, $subject, $html, $text)
+            ? brevo_send('Orpulus website', lt_mail_from(), $address, $email, $subject, $html, $text)
             : lt_mail_send_one($address, $subject, $html, $text, null);
         lt_log($ok ? 'info' : 'error', $ok ? 'Demo request email accepted' : 'Demo request email failed', ['to' => $address, 'error' => $error]);
     }
 }
 
-function brevo_send(string $to, string $replyTo, string $subject, string $html, string $text): array {
+/**
+ * Tell the visitor their request arrived. It never repeats what they typed, beyond a plain first name,
+ * so the form cannot be used to send someone else's words from our address.
+ */
+function confirm(string $name, string $email): void {
+    $mailer = __DIR__ . '/livetrader/mailer.php';
+    if (!is_file($mailer)) return;
+    require_once $mailer;
+
+    $first = preg_split('/\s+/', $name)[0] ?? '';
+    $hello = preg_match("/^[\p{L}'\-]{1,30}$/u", $first) ? "Hi $first," : 'Hello,';
+    $lines = [
+        $hello,
+        'Thank you for contacting Orpulus. We have your request, and we will get back to you within a week.',
+        'If you would like to add anything in the meantime, just reply to this email.',
+    ];
+    $note = 'You are getting this one-time message because this address was entered in the request form at orpulus.com. If that was not you, you can ignore it.';
+    $text = implode("\n\n", $lines) . "\n\nOrpulus\nAustin, Texas area\nhttps://orpulus.com\n\n$note\n";
+    $html = '<!DOCTYPE html><html lang="en"><body style="margin:0;padding:24px;font:16px/1.6 Arial,Helvetica,sans-serif;color:#1f2937"><div style="max-width:560px">';
+    foreach ($lines as $line) $html .= '<p>' . htmlspecialchars($line, ENT_QUOTES, 'UTF-8') . '</p>';
+    $html .= '<p>Orpulus<br>Austin, Texas area<br><a href="https://orpulus.com" style="color:#4F46E5">orpulus.com</a></p>'
+        . '<p style="font-size:13px;color:#6b7280">' . $note . '</p></div></body></html>';
+    $subject = 'We received your request';
+
+    // From the real mailbox, so replies reach us.
+    $from = 'info@orpulus.com';
+    [$ok, $error] = lt_mail_transport() === 'brevo_api'
+        ? brevo_send('Orpulus', $from, $email, $from, $subject, $html, $text)
+        : lt_mail_send_one($email, $subject, $html, $text, null);
+    lt_log($ok ? 'info' : 'error', $ok ? 'Demo confirmation accepted' : 'Demo confirmation failed', ['to' => $email, 'error' => $error]);
+}
+
+function brevo_send(string $fromName, string $from, string $to, string $replyTo, string $subject, string $html, string $text): array {
     $ch = curl_init('https://api.brevo.com/v3/smtp/email');
     curl_setopt_array($ch, [
         CURLOPT_POST => true,
         CURLOPT_POSTFIELDS => json_encode([
-            'sender' => ['name' => 'Orpulus website', 'email' => lt_mail_from()],
+            'sender' => ['name' => $fromName, 'email' => $from],
             'to' => [['email' => $to]],
             'replyTo' => ['email' => $replyTo],
             'subject' => $subject,
