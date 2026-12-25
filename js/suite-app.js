@@ -237,6 +237,9 @@ function guideBar() {
 }
 function draw(moved) {
   const m = byId[at], key = box.contains(document.activeElement) && document.activeElement.dataset.do;
+  const reached = S.count >= TARGET;
+  $('.goal').innerHTML = `<span>Today's goal</span><i><b style="width:${Math.min(100, (S.count / TARGET) * 100)}%"></b></i><span><b>${S.count} of ${TARGET} parts</b>${reached ? ', reached' : S.line === 'run' ? '' : ', waiting for Line 1'}</span>`;
+  $('.goal').classList.toggle('held', S.line !== 'run' && !reached);
   $('.guide').innerHTML = guideBar();
   $('.guide').classList.toggle('on', !!tour);
   for (const b of box.querySelectorAll('.nav button')) {
@@ -286,7 +289,7 @@ function begin(id) {
 export function openModule(id) { if (id !== at) act(`open:${id}`); }
 export function startApp(el, opts) {
   box = el; reduced = opts.reduced;
-  box.innerHTML = `<div class="app-bar"><svg aria-hidden="true"><use href="#mark"/></svg><b>Orpulus Suite</b><span>Sample plant</span><button type="button" class="again">Start over</button></div>
+  box.innerHTML = `<div class="app-bar"><svg aria-hidden="true"><use href="#mark"/></svg><b>Orpulus Suite</b><div class="goal"></div><button type="button" class="again">Start over</button></div>
     <div class="guide" aria-live="polite"></div>
     <div class="nav">${AREAS.map((a) => `<div role="group" aria-label="${a.name}"><h4>${a.name}</h4>${MODULES.filter((m) => m.area === a.id).map((m) => `<button type="button" data-do="open:${m.id}">${icon(m.id)}<span>${m.name}<span class="sr"></span></span></button>`).join('')}</div>`).join('')}</div>
     <div class="nav-small"><label for="module-pick">Module</label><select id="module-pick">${AREAS.map((a) => `<optgroup label="${a.name}">${MODULES.filter((m) => m.area === a.id).map((m) => `<option value="${m.id}">${m.name}</option>`).join('')}</optgroup>`).join('')}</select></div>
