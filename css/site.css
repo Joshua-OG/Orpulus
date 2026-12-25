@@ -198,6 +198,18 @@ main, footer { position: relative; z-index: 1; }
 .does { padding: 18px 24px 22px; border-top: 1px solid var(--line); }
 .does ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 28px; margin-top: 8px; color: var(--soft); font-size: .95rem; line-height: 1.45; }
 
+/* Privacy policy */
+.policy { padding-top: 136px; min-height: 100vh; }
+.policy .wrap { max-width: 800px; }
+.policy h1 { font-size: clamp(2.2rem, 4.4vw, 3.4rem); margin-bottom: 14px; }
+.policy h2 { font-size: 1.55rem; margin: 48px 0 14px; }
+.policy .big { color: #0f172a !important; margin: 26px 0 0 !important; }
+.policy .wrap > p { margin-bottom: 14px; color: #334155; }
+.policy ul { display: grid; gap: 8px; padding-left: 1.2em; list-style: disc; color: #334155; }
+.policy dl { margin-bottom: 20px; }
+.policy dl div { animation: none; }
+.policy a { color: #3f38c9; }
+
 /* Page not found */
 .lost main { min-height: 100vh; display: grid; gap: 18px; place-content: center; justify-items: start; padding: var(--gut); }
 

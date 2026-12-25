@@ -29,6 +29,26 @@ if (isset($_POST['logout'])) {
 
 $authed = !empty($_SESSION['orpulus_admin']);
 
+// ── Delete one person's details (privacy requests) ──
+if ($authed) $_SESSION['token'] ??= bin2hex(random_bytes(16));
+if ($authed && isset($_POST['delete_from'], $_POST['id'])) {
+    $table = ['requests' => 'demo_requests', 'subscribers' => 'subscribers'][$_POST['delete_from']] ?? null;
+    if (!$table || !hash_equals($_SESSION['token'], (string)($_POST['token'] ?? ''))) {
+        http_response_code(400);
+        exit('This delete request was not valid. Go back and try again.');
+    }
+    $pdo = new PDO('sqlite:' . DB_FILE);
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo->exec('PRAGMA secure_delete = ON');
+    $pdo->prepare("DELETE FROM $table WHERE id = ?")->execute([(int)$_POST['id']]);
+    header('Location: ' . $_SERVER['PHP_SELF']);
+    exit;
+}
+function delete_button(string $from, array $row): string {
+    $e = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
+    return '<form method="POST" onsubmit="return confirm(\'Delete this entry for good?\')"><input type="hidden" name="token" value="' . $e($_SESSION['token']) . '"/><input type="hidden" name="delete_from" value="' . $from . '"/><input type="hidden" name="id" value="' . (int)$row['id'] . '"/><button type="submit" class="del" aria-label="Delete ' . $e($row['name']) . '">Delete</button></form>';
+}
+
 // ── CSV Export ─────────────────────────────────
 if ($authed && isset($_GET['export']) && $_GET['export'] === 'csv') {
     header('Content-Type: text/csv');
@@ -169,6 +189,7 @@ if ($authed && file_exists(DB_FILE)) {
     td { padding: 13px 20px; font-size: 0.875rem; color: var(--text); }
     td.email { color: var(--clay-400); font-weight: 600; }
     td.source { font-size: 0.78rem; color: var(--muted); }
+    .del { padding: 6px 12px; background: none; border: 1.5px solid var(--border); border-radius: 8px; color: #B22; cursor: pointer; }
     .badge {
       display: inline-block; padding: 3px 10px; border-radius: 99px;
       font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
@@ -232,7 +253,7 @@ if ($authed && file_exists(DB_FILE)) {
       <div class="empty-state"><p>No requests yet.</p></div>
     <?php else: ?>
     <table>
-      <thead><tr><th>Name</th><th>Company</th><th>Email</th><th>Wants</th><th>Message</th><th>Date</th></tr></thead>
+      <thead><tr><th>Name</th><th>Company</th><th>Email</th><th>Wants</th><th>Message</th><th>Date</th><th></th></tr></thead>
       <tbody>
         <?php foreach ($requests as $row): ?>
         <tr>
@@ -242,6 +263,7 @@ if ($authed && file_exists(DB_FILE)) {
           <td><span class="badge"><?= htmlspecialchars($row['interest']) ?></span></td>
           <td><?= nl2br(htmlspecialchars($row['message'])) ?></td>
           <td><?= date('d M Y, H:i', strtotime($row['created_at'])) ?></td>
+          <td><?= delete_button('requests', $row) ?></td>
         </tr>
         <?php endforeach; ?>
       </tbody>
@@ -266,6 +288,7 @@ if ($authed && file_exists(DB_FILE)) {
           <th>Email</th>
           <th>Source</th>
           <th>Date</th>
+          <th></th>
         </tr>
       </thead>
       <tbody>
@@ -276,6 +299,7 @@ if ($authed && file_exists(DB_FILE)) {
           <td class="email"><?= htmlspecialchars($row['email']) ?></td>
           <td class="source"><span class="badge"><?= htmlspecialchars($row['source']) ?></span></td>
           <td><?= date('d M Y, H:i', strtotime($row['created_at'])) ?></td>
+          <td><?= delete_button('subscribers', $row) ?></td>
         </tr>
         <?php endforeach; ?>
       </tbody>
