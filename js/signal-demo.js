@@ -26,7 +26,16 @@ export function startDemo({ icon, reduced }) {
   const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
   const shift = () => (wear.value / 100) ** 1.4 * 3.6 * SIGMA;
   const calm = () => { let g; do g = gauss(); while (Math.abs(g) > 2.4); return g; };
-  const add = () => { pts.push({ nr: ++nr, v: TARGET + shift() + calm() * SIGMA * 0.85, bad: false }); if (pts.length > KEEP) pts.shift(); since++; };
+  function add() {
+    let off = shift() + calm() * SIGMA * 0.85;
+    // Chance alone puts 8 in a row on one side now and then. With a fresh tool
+    // that would look like a false alarm, so break the run.
+    const run = pts.slice(-7);
+    if (shift() < SIGMA * 0.3 && run.length === 7 && run.every((p) => (p.v - TARGET) * off > 0)) off = -off;
+    pts.push({ nr: ++nr, v: TARGET + off, bad: false });
+    if (pts.length > KEEP) pts.shift();
+    since++;
+  }
   const seed = () => { while (pts.length < 22) { add(); if (rule()) pts.pop(); } since = 0; };
 
   function rule() {

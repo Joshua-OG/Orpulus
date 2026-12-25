@@ -346,6 +346,20 @@ function buildMark(mat) {
   };
 }
 
+// The part on the line: a flanged valve body with a bolt circle.
+function valveBody() {
+  const v = (x, y) => new T.Vector2(x, y);
+  const body = new T.LatheGeometry([v(0.13, 0), v(0.44, 0), v(0.46, 0.02), v(0.46, 0.1), v(0.44, 0.12), v(0.27, 0.14), v(0.24, 0.2), v(0.24, 0.46), v(0.27, 0.52), v(0.36, 0.54), v(0.38, 0.56), v(0.38, 0.63), v(0.36, 0.65), v(0.15, 0.65), v(0.13, 0.63), v(0.13, 0)], 36);
+  const bolts = [];
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const b = new T.CylinderGeometry(0.042, 0.042, 0.06, 6); b.translate(Math.cos(a) * 0.36, 0.14, Math.sin(a) * 0.36);
+    const c = new T.CylinderGeometry(0.034, 0.034, 0.05, 6); c.translate(Math.cos(a) * 0.29, 0.67, Math.sin(a) * 0.29);
+    bolts.push(b, c);
+  }
+  return merge([body, ...bolts]);
+}
+
 /* ════ The line: the scale becomes a rail, ticks become rollers ═ */
 
 function buildLine(mat, mark) {
@@ -367,17 +381,7 @@ function buildLine(mat, mark) {
   }
   group.add(rollers, accent, rail, frame);
 
-  // The part on the line: a flanged valve body with a bolt circle.
-  const v = (x, y) => new T.Vector2(x, y);
-  const body = new T.LatheGeometry([v(0.13, 0), v(0.44, 0), v(0.46, 0.02), v(0.46, 0.1), v(0.44, 0.12), v(0.27, 0.14), v(0.24, 0.2), v(0.24, 0.46), v(0.27, 0.52), v(0.36, 0.54), v(0.38, 0.56), v(0.38, 0.63), v(0.36, 0.65), v(0.15, 0.65), v(0.13, 0.63), v(0.13, 0)], 36);
-  const bolts = [];
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
-    const b = new T.CylinderGeometry(0.042, 0.042, 0.06, 6); b.translate(Math.cos(a) * 0.36, 0.14, Math.sin(a) * 0.36);
-    const c = new T.CylinderGeometry(0.034, 0.034, 0.05, 6); c.translate(Math.cos(a) * 0.29, 0.67, Math.sin(a) * 0.29);
-    bolts.push(b, c);
-  }
-  const partGeo = merge([body, ...bolts]);
+  const partGeo = valveBody();
   const SLOTS = 15;
   const partMat = new T.MeshStandardMaterial({ color: 0xffffff, metalness: 0.9, roughness: 0.3 });
   const parts = new T.InstancedMesh(partGeo, partMat, SLOTS);
@@ -825,3 +829,6 @@ function buildHub(mat, renderer) {
     },
   };
 }
+
+// Also used by tools/films to render the videos in the same style.
+export { studio, materials, box, tube, valveBody };

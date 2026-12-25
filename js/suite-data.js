@@ -80,16 +80,25 @@ export const MODULES = [
 
 export const byId = Object.fromEntries(MODULES.map((m) => [m.id, m]));
 
-// Five jobs that cross the modules, told step by step.
+// Everyday jobs that cross the modules, told step by step.
+// Each step: [module, what happens, place on the plant map, what travels there].
 export const FLOWS = [
   { id: 'ship', name: 'Order to delivery', lead: 'A customer order arrives and leaves as a labeled pallet, without anyone typing it twice.',
-    steps: [['edi', 'The order comes in from your customer'], ['erp', 'It is checked and becomes a job'], ['mes', 'The line builds it, counting as it goes'], ['wms', 'It is picked, packed and labeled'], ['edi', 'Your customer gets the shipping notice']] },
+    steps: [['edi', 'The order comes in from your customer', 'customer', 'note'], ['erp', 'It is checked and becomes a job', 'office', 'note'], ['mes', 'The line builds it, counting as it goes', 'line', 'note'], ['wms', 'It is picked, packed and labeled', 'shipping', 'box'], ['edi', 'Your customer gets the shipping notice', 'customer', 'box']] },
   { id: 'repair', name: 'Breakdown to repair', lead: 'A stopped machine calls for help by itself, and the clock runs until it is back.',
-    steps: [['mes', 'The operator reports the stop and the reason'], ['cmms', 'A work order opens for the technician'], ['wms', 'The spare part is issued'], ['cmms', 'The fix is recorded'], ['mes', 'The line restarts and downtime is closed']] },
+    steps: [['mes', 'The operator reports the stop and the reason', 'line', 'note'], ['cmms', 'A work order opens for the technician', 'maintenance', 'note'], ['wms', 'The spare part is issued', 'warehouse', 'person'], ['cmms', 'The fix is made and recorded', 'line', 'person'], ['mes', 'The line restarts and downtime is closed', 'line', 'note']] },
   { id: 'hold', name: 'Early warning to hold', lead: 'A drifting process is caught, and suspect parts cannot slip through to a customer.',
-    steps: [['spc', 'A measurement breaks a rule'], ['qms', 'A quality record opens with the evidence'], ['wms', 'The affected stock is blocked'], ['mes', 'The line holds the lot'], ['qms', 'You decide, and every module follows']] },
+    steps: [['spc', 'A measurement breaks a rule', 'line', 'note'], ['qms', 'A quality record opens with the evidence', 'quality', 'note'], ['wms', 'The affected stock is blocked', 'warehouse', 'note'], ['mes', 'The line holds the lot', 'line', 'note'], ['qms', 'You decide, and every module follows', 'quality', 'box']] },
+  { id: 'receive', name: 'Delivery to line', lead: 'Material comes in, gets checked and reaches the right station before anyone has to look for it.',
+    steps: [['erp', 'A purchase order goes to the supplier', 'supplier', 'note'], ['wms', 'The delivery is received by scan', 'receiving', 'box'], ['qms', 'Samples are checked before anything is used', 'quality', 'box'], ['wms', 'Good parts get a shelf and a label', 'warehouse', 'box'], ['mes', 'The station scans the part and starts', 'line', 'box']] },
+  { id: 'restock', name: 'Empty shelf to refill', lead: 'A shelf runs low, and the refill is on its way before the line has to wait.',
+    steps: [['mes', 'The line uses parts, and the count goes down', 'line', 'note'], ['wms', 'The warehouse brings more to the station', 'warehouse', 'note'], ['erp', 'Low stock turns into a purchase request', 'office', 'note'], ['sourcing', 'The right supplier gets the order', 'supplier', 'note'], ['wms', 'The new stock arrives and is put away', 'receiving', 'box']] },
+  { id: 'launch', name: 'New part to launch', lead: 'Everyone sees the same launch plan, and what still stands between you and the start date.',
+    steps: [['pmo', 'The launch gets a plan, owners and dates', 'office', 'note'], ['sourcing', 'Suppliers are compared and chosen', 'supplier', 'note'], ['qms', 'First parts are measured and approved', 'quality', 'box'], ['skills', 'Operators are trained and signed off', 'line', 'person'], ['mes', 'The first real order runs', 'line', 'box']] },
+  { id: 'complaint', name: 'Complaint to lasting fix', lead: 'A customer reports a problem. You find the cause, fix it, and can show that it stayed fixed.',
+    steps: [['qms', 'The complaint is recorded', 'customer', 'note'], ['mes', 'The serial number shows how the part was made', 'line', 'note'], ['wms', 'Similar parts are found and held', 'warehouse', 'note'], ['moc', 'The process is changed, with approval', 'office', 'note'], ['ci', 'The fix is watched until it holds', 'quality', 'note']] },
   { id: 'change', name: 'Idea to safe change', lead: 'Everyone who is affected by a change knows about it, agrees to it and acts on it.',
-    steps: [['moc', 'Someone proposes a change and its risk is scored'], ['core', 'The right people approve it'], ['docs', 'Instructions are updated and released'], ['mes', 'Stations switch to the new version'], ['moc', 'Every follow-up is ticked off']] },
+    steps: [['moc', 'Someone proposes a change and its risk is scored', 'line', 'note'], ['core', 'The right people approve it', 'office', 'note'], ['docs', 'Instructions are updated and released', 'quality', 'note'], ['mes', 'Stations switch to the new version', 'line', 'note'], ['moc', 'Every follow-up is ticked off', 'office', 'note']] },
   { id: 'access', name: 'New person to ready', lead: 'A new operator gets access and training before their first shift, not after.',
-    steps: [['core', 'They ask for the access they need'], ['core', 'The owner approves it'], ['docs', 'They sign off their training documents'], ['skills', 'Their qualification is recorded'], ['mes', 'The station lets them start']] },
+    steps: [['core', 'They ask for the access they need', 'office', 'person'], ['core', 'The owner approves it', 'warehouse', 'note'], ['docs', 'They sign off their training documents', 'quality', 'person'], ['skills', 'Their qualification is recorded', 'office', 'note'], ['mes', 'The station lets them start', 'line', 'person']] },
 ];

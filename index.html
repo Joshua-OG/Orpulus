@@ -185,14 +185,37 @@
     </div>
   </section>
 
-  <section id="flows" class="dark">
+  <section id="films" class="dark">
     <div class="wrap">
       <div class="intro">
-        <h2>Five everyday jobs, start to finish</h2>
-        <p>Real work crosses departments. Here is how the Suite carries it from one team to the next.</p>
+        <h2>Watch a product being made</h2>
+        <p>From raw block to loaded cart in five short films, and what the Suite is doing in the background.</p>
+      </div>
+      <div class="cinema">
+        <div class="screen-box">
+          <video id="film" muted playsinline preload="none" width="1280" height="720"></video>
+          <button type="button" id="film-play" class="btn small ghost">Pause</button>
+        </div>
+        <ol id="film-list"></ol>
+        <div id="film-text"></div>
+      </div>
+      <p class="note">Computer-animated by Orpulus. These are not customer sites.</p>
+    </div>
+  </section>
+
+  <section id="flows" class="light">
+    <div class="wrap">
+      <div class="intro">
+        <h2>Follow everyday jobs through the plant</h2>
+        <p>Real work crosses departments. Pick a job and watch it travel, or click a step to jump ahead.</p>
       </div>
       <div id="flow-tabs" role="tablist" aria-label="Jobs"></div>
-      <div id="flow" role="tabpanel" tabindex="0"></div>
+      <div id="flow" class="flow-card" role="tabpanel">
+        <div class="flow-head"><p id="flow-lead"></p><button type="button" id="flow-play" class="btn small ghost">Pause</button></div>
+        <div id="flow-map"></div>
+        <ol id="flow-steps"></ol>
+        <p class="keys"><span class="note-key">Information</span><span class="box-key">Parts</span><span class="person-key">People</span></p>
+      </div>
     </div>
   </section>
 
@@ -229,6 +252,14 @@
         <li><h3>Fix it together</h3><p>Your team is part of every change, so it is theirs when we leave.</p></li>
         <li><h3>Make it stick</h3><p>Clear standards, the right checks and, where it helps, software that keeps watch.</p></li>
       </ol>
+      <div class="race-card">
+        <div class="race-top">
+          <div><h3>See what one change can do</h3><p>Ten parts, four steps, one minute each. The only difference is how many parts move together.</p></div>
+          <div class="race-ctl"><div id="race-size" role="group" aria-label="Group size"><button type="button" data-size="10">Groups of 10</button><button type="button" data-size="5">Groups of 5</button></div><button type="button" class="btn small" id="race-again">Run it again</button></div>
+        </div>
+        <div id="race" aria-hidden="true"></div>
+        <p id="race-sum"></p>
+      </div>
       <div class="demo-day">
         <h3>What happens in a Suite demo</h3>
         <ul>

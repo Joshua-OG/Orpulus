@@ -1,7 +1,9 @@
-// Page behaviour: menu, scale gauge, click-around Suite, flows, request form.
-import { AREAS, MODULES, FLOWS, byId } from './suite-data.js';
+// Page behaviour: menu, scale gauge, click-around Suite, request form.
+import { AREAS, MODULES, byId } from './suite-data.js';
 import { startApp, openModule } from './suite-app.js';
 import { startDemo } from './signal-demo.js';
+import { startFilms, startRace } from './floor.js';
+import { startMap } from './plant-map.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -65,36 +67,10 @@ addEventListener('orpulus:module', (e) => {
   $('#suite-app').scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
 });
 
-/* ── Flows ──────────────────────────────────────────────────── */
-const tabs = $('#flow-tabs'), flowBox = $('#flow');
-tabs.innerHTML = FLOWS.map((f) => `<button type="button" role="tab" id="tab-${f.id}" aria-controls="flow" data-id="${f.id}">${f.name}</button>`).join('');
-function showFlow(id, focus) {
-  const f = FLOWS.find((x) => x.id === id);
-  for (const b of $$('button', tabs)) {
-    const on = b.dataset.id === id;
-    b.setAttribute('aria-selected', on);
-    b.tabIndex = on ? 0 : -1;
-    if (on && focus) { b.focus(); b.scrollIntoView({ inline: 'nearest', block: 'nearest' }); }
-  }
-  flowBox.setAttribute('aria-labelledby', `tab-${id}`);
-  flowBox.innerHTML = `<p>${f.lead}</p><ol class="track">${f.steps.map(([m, text], i) =>
-    `<li style="--i:${i}"><span class="node">${icon(m)}</span><b>${byId[m].name}</b><p>${text}</p></li>`).join('')}</ol>`;
-}
-tabs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) showFlow(b.dataset.id); });
-tabs.addEventListener('keydown', (e) => {
-  const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-  if (!step) return;
-  e.preventDefault();
-  const i = FLOWS.findIndex((f) => $(`#tab-${f.id}`).getAttribute('aria-selected') === 'true');
-  showFlow(FLOWS[(i + step + FLOWS.length) % FLOWS.length].id, true);
-});
-showFlow('ship');
-// Replay the path the first time it comes into view.
-const flowSeen = new IntersectionObserver((es) => {
-  if (es.some((e) => e.isIntersecting)) { flowSeen.disconnect(); showFlow($('[aria-selected="true"]', tabs).dataset.id); }
-}, { threshold: 0.35 });
-flowSeen.observe(flowBox);
-
+/* ── Films, plant map, batch race, live demo ────────────────── */
+startFilms({ icon, reduced });
+startMap({ icon, reduced });
+startRace({ reduced });
 startDemo({ icon, reduced });
 
 /* ── Request form ───────────────────────────────────────────── */

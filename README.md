@@ -18,9 +18,13 @@ Open http://localhost:8000. The page needs a server (not `file://`) because it u
 | `index.html`, `css/site.css` | The page and its styles |
 | `js/site.js` | Menu, jobs, request form |
 | `js/scene.js` | The 3D scene. Each `<section data-stage="...">` is a camera stop; `STAGES` holds the positions |
-| `js/suite-data.js` | Names and descriptions of the 20 modules and the five jobs. Edit copy here |
+| `js/suite-data.js` | Names and descriptions of the 20 modules and the everyday jobs. Edit copy here |
 | `js/suite-app.js` | The click-around Suite: 20 small screens that share one sample plant, and three guided stories |
 | `js/signal-demo.js` | The tool-wear demo |
+| `js/plant-map.js` | The animated plant map. The jobs it follows are `FLOWS` in `suite-data.js` |
+| `js/floor.js` | The film player and the "groups of ten against one at a time" race |
+| `video/` | Five looping films and their preview pictures |
+| `tools/films/` | The 3D scenes behind the films, and `render.js` to make them again. Not needed on the server |
 | `js/vendor/` | three.js, trimmed to what the scene uses. `three-entry.js` explains how to rebuild it |
 | `api/demo.php` | Saves demo and consulting requests |
 | `api/subscribe.php` | The earlier mailing-list sign-up. Nothing on the page uses it now |
