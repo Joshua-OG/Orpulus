@@ -30,6 +30,7 @@ const HUB_Y = 6.4;
 
 // morph: 0 = mark, 1 = production line.  hub: 0..1 = Suite ring of modules.
 // side: which part of the screen stays free for the scene (-1 left, 1 right).
+// grow: 1 = two more lines stand beside the first (business growth).
 // span: world width that has to stay visible on narrow screens.
 const STAGES = {
   mark:    { cam: [0.6, 4.6, 13.5],   at: [0.2, 4.1, 0],     morph: 0,    hub: 0, side: 1,  span: 7 },
@@ -38,6 +39,7 @@ const STAGES = {
   solve:   { cam: [-0.4, 3.9, 6.8],   at: [-4.0, 1.5, -0.6], morph: 1,    hub: 0, side: -1, span: 6 },
   flow:    { cam: [-1.4, 4.4, 8.4],   at: [3.6, 1.6, -1.4],  morph: 1,    hub: 0, side: 1,  span: 7 },
   system:  { cam: [7.4, 2.9, 7.4],    at: [9.6, 2.6, -1.6],  morph: 1,    hub: 0, side: -1, span: 9 },
+  grow:    { cam: [-10.5, 12.5, 23],  at: [-0.5, 0.6, 3.2],  morph: 1,    hub: 0, side: 1,  span: 15, grow: 1 },
   suite:   { cam: [0, 20.5, 16.5],    at: [0, 5.6, 0],       morph: 1,    hub: 1, side: 1,  span: 17.6 },
   close:   { cam: [-1.6, 4.4, 14.5],  at: [0, 4.1, 0],       morph: 0,    hub: 0, side: -1, span: 7 },
 };
@@ -60,7 +62,7 @@ export function startScene(canvas, { reduced = false } = {}) {
   const key = new T.DirectionalLight(0xeaf0ff, 2.6);
   key.castShadow = true;
   key.shadow.mapSize.setScalar(small ? 1024 : 2048);
-  Object.assign(key.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 34 });
+  Object.assign(key.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 38 });
   key.shadow.bias = -0.0006;
   key.shadow.normalBias = 0.03;
   scene.add(key, key.target);
@@ -76,10 +78,11 @@ export function startScene(canvas, { reduced = false } = {}) {
   const store = buildStore(mat);
   const control = buildControl(mat, renderer);
   const hub = buildHub(mat, renderer);
-  scene.add(mark.group, line.group, hall.group, gantry.group, robot.group, store.group, control.group, hub.group);
+  const more = buildMore(mat);
+  scene.add(mark.group, line.group, hall.group, gantry.group, robot.group, store.group, control.group, hub.group, more.group);
 
   /* ── Scroll position → state ─────────────────────────────── */
-  const stops = [...document.querySelectorAll('[data-stage]')].map((el) => ({ el, s: STAGES[el.dataset.stage], y: 0 }));
+  const stops = [...document.querySelectorAll('[data-stage]')].map((el) => ({ el, s: { grow: 0, ...STAGES[el.dataset.stage] }, y: 0 }));
   function measure() {
     for (const p of stops) {
       const r = p.el.getBoundingClientRect();
@@ -87,8 +90,8 @@ export function startScene(canvas, { reduced = false } = {}) {
     }
     if (stops[0]) stops[0].y = 0;
   }
-  const now = { cam: new T.Vector3(), at: new T.Vector3(), morph: 0, hub: 0, side: 1, span: 7 };
-  const goal = { cam: new T.Vector3(), at: new T.Vector3(), morph: 0, hub: 0, side: 1, span: 7 };
+  const now = { cam: new T.Vector3(), at: new T.Vector3(), morph: 0, hub: 0, grow: 0, side: 1, span: 7 };
+  const goal = { cam: new T.Vector3(), at: new T.Vector3(), morph: 0, hub: 0, grow: 0, side: 1, span: 7 };
   const a3 = new T.Vector3(), b3 = new T.Vector3();
   function aim() {
     const y = scrollY;
@@ -99,7 +102,7 @@ export function startScene(canvas, { reduced = false } = {}) {
     u = reduced ? Math.round(u) : ease((u - 0.12) / 0.76);
     goal.cam.lerpVectors(a3.fromArray(A.s.cam), b3.fromArray(B.s.cam), u);
     goal.at.lerpVectors(a3.fromArray(A.s.at), b3.fromArray(B.s.at), u);
-    for (const k of ['morph', 'hub', 'side', 'span']) goal[k] = lerp(A.s[k], B.s[k], u);
+    for (const k of ['morph', 'hub', 'grow', 'side', 'span']) goal[k] = lerp(A.s[k], B.s[k], u);
   }
 
   /* ── Size ────────────────────────────────────────────────── */
@@ -117,7 +120,7 @@ export function startScene(canvas, { reduced = false } = {}) {
   }
   function settle() {
     now.cam.copy(goal.cam); now.at.copy(goal.at);
-    for (const k of ['morph', 'hub', 'side', 'span']) now[k] = goal[k];
+    for (const k of ['morph', 'hub', 'grow', 'side', 'span']) now[k] = goal[k];
   }
 
   /* ── Pointer ─────────────────────────────────────────────── */
@@ -150,7 +153,7 @@ export function startScene(canvas, { reduced = false } = {}) {
 
     const k = reduced ? 1 : 1 - Math.exp(-dt * 5.5);
     now.cam.lerp(goal.cam, k); now.at.lerp(goal.at, k);
-    for (const n of ['morph', 'hub', 'side', 'span']) now[n] = lerp(now[n], goal[n], k);
+    for (const n of ['morph', 'hub', 'grow', 'side', 'span']) now[n] = lerp(now[n], goal[n], k);
     ptr.sx = lerp(ptr.sx, ptr.x, k * 0.5); ptr.sy = lerp(ptr.sy, ptr.y, k * 0.5);
     draw(reduced ? 7.4 : (t - born) / 1000, reduced ? 1 : clamp((t - born) / 1500, 0, 1));
 
@@ -200,6 +203,7 @@ export function startScene(canvas, { reduced = false } = {}) {
     robot.update(m, n, f, line);
     store.update(m - now.hub * 0.24, time);   // racks and screens make room for the ring
     control.update(m - now.hub * 0.24, n);
+    more.update(now.grow, n, f);
     hub.update(time, now.hub, camera, portrait ? 1.08 : 1);
     renderer.render(scene, camera);
   }
@@ -741,6 +745,45 @@ function paintTrend(cv, n) {
   c.fillStyle = '#818cf8';
   for (let i = 0; i < P; i++) { c.beginPath(); c.arc(lerp(x0, x1, i / (P - 1)), y(at(i)), 13, 0, 7); c.fill(); }
   c.fillStyle = '#94a3b8'; c.font = `400 40px ${SANS}`; c.fillText('Inside the limits', x0, H * 0.95);
+}
+
+/* ════ Growth: two more lines rise beside the first ══════════ */
+
+function buildMore(mat) {
+  const group = new T.Group(), COUNT = 13, L = 40;
+  const unit = new T.BoxGeometry(1, 1, 1), M = new T.Matrix4(), p = new T.Vector3(), q = new T.Quaternion(), s = new T.Vector3();
+  const roll = new T.Quaternion().setFromEuler(new T.Euler(Math.PI / 2, 0, 0)), geo = valveBody();
+  const lines = [6.4, 10].map((z) => {
+    const g = new T.Group(); g.position.z = z; group.add(g);
+    g.add(box(L, 0.2, 0.09, mat.steel, 0, LINE_Y, 0.72), box(L, 0.2, 0.09, mat.steel, 0, LINE_Y, -0.72));
+    const n = Math.floor(L / 0.45), bars = new T.InstancedMesh(new T.CylinderGeometry(0.085, 0.085, 1.34, 10), mat.brushed, n);
+    for (let i = 0; i < n; i++) bars.setMatrixAt(i, M.compose(p.set((i - n / 2) * 0.45, LINE_Y, 0), roll, s.set(1, 1, 1)));
+    const parts = new T.InstancedMesh(geo, mat.steel, COUNT), trays = new T.InstancedMesh(unit, mat.body, COUNT);
+    for (const m of [bars, parts, trays]) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; g.add(m); }
+    for (let x = -18; x <= 18; x += 4) for (const e of [-0.7, 0.7]) g.add(box(0.12, 0.86, 0.12, mat.dark, x, 0.43, e));
+    for (const x of [-3.2, 3.2, 9.6]) {
+      for (const e of [-1.15, 1.15]) g.add(box(0.36, 2.5, 0.26, mat.white, x, 1.25, e));
+      g.add(box(0.46, 0.36, 2.8, mat.white, x, 2.6, 0), box(0.48, 0.05, 2.6, mat.indigo, x, 2.4, 0), box(0.4, 0.5, 0.4, mat.paint, x, 2.2, 0));
+    }
+    return { g, parts, trays };
+  });
+  return {
+    group,
+    update(k, n, f) {
+      group.visible = k > 0.002;
+      if (!group.visible) return;
+      const go = ease(f / 0.5);
+      lines.forEach(({ g, parts, trays }, i) => {
+        g.position.y = (between(k, 0.15 + i * 0.3, 0.65 + i * 0.35) - 1) * 4;
+        for (let j = 0; j < COUNT; j++) {
+          const x = (j - 7 + go) * PITCH;
+          trays.setMatrixAt(j, M.compose(p.set(x, LINE_Y + 0.125, 0), q, s.set(1.15, 0.07, 1.12)));
+          parts.setMatrixAt(j, M.compose(p.set(x, LINE_Y + 0.16, 0), q, s.set(1, 1, 1)));
+        }
+        parts.instanceMatrix.needsUpdate = trays.instanceMatrix.needsUpdate = true;
+      });
+    },
+  };
 }
 
 /* ════ The Suite: twenty modules around one hub ═══════════════ */
