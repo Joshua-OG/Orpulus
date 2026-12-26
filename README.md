@@ -24,11 +24,27 @@ Open http://localhost:8000. The page needs a server (not `file://`) because it u
 | `js/plant-map.js` | The animated plant map. The jobs it follows are `FLOWS` in `suite-data.js` |
 | `js/floor.js` | The film player and the "groups of ten against one at a time" race |
 | `video/` | Five looping films and their preview pictures |
-| `tools/films/` | The 3D scenes behind the films, and `render.js` to make them again. Not needed on the server |
+| `img/3d/` | Surface pictures and the 360 degree hall used by the live scene, made by `tools/films/textures.py` |
+| `brand/` | The brand guide, logos, social pictures and the downloadable kit |
+| `tools/` | Not needed on the server. See below |
 | `js/vendor/` | three.js, trimmed to what the scene uses. `three-entry.js` explains how to rebuild it |
+| `privacy.html` | The privacy policy. Update it, and its date, if the site starts to collect or share anything new |
 | `api/demo.php` | Saves demo and consulting requests, emails them, and sends the visitor a confirmation |
 | `api/subscribe.php` | The earlier mailing-list sign-up. Nothing on the page uses it now |
-| `admin/` | Requests and subscribers, with CSV export |
+| `admin/` | Requests and subscribers, with CSV export and delete |
+
+## Making the films, stills and logos again
+
+The films and still pictures are rendered with Blender from the same scenes as the site:
+
+```
+pip install bpy
+node tools/films/export.js frames-in                     # with the site running
+python tools/films/render.py frames-in frames-out weld   # cut, weld, assemble, inspect, ship, mark, plant, hall
+tools/films/encode.sh frames-out                         # makes video/*.mp4 and the preview pictures
+```
+
+Logos come from one definition in `tools/brand/make.py`. Run it, then `node tools/brand/export.js` for the PNGs, social pictures, PDF guide and zip.
 
 ## Before you publish
 

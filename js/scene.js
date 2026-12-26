@@ -15,7 +15,7 @@ const { lerp, clamp, smoothstep } = T.MathUtils;
 const ease = (x) => smoothstep(x, 0, 1);
 const between = (x, a, b) => ease((x - a) / (b - a));
 
-const BG = 0x07090f;
+const BG = 0x0a0e17;
 const INDIGO = 0x6366f1;
 const CYAN = 0x22d3ee;
 const RED = 0xf43f5e;
@@ -30,6 +30,7 @@ const HUB_Y = 6.4;
 
 // morph: 0 = mark, 1 = production line.  hub: 0..1 = Suite ring of modules.
 // side: which part of the screen stays free for the scene (-1 left, 1 right).
+// grow: 1 = two more lines stand beside the first (business growth).
 // span: world width that has to stay visible on narrow screens.
 const STAGES = {
   mark:    { cam: [0.6, 4.6, 13.5],   at: [0.2, 4.1, 0],     morph: 0,    hub: 0, side: 1,  span: 7 },
@@ -38,6 +39,7 @@ const STAGES = {
   solve:   { cam: [-0.4, 3.9, 6.8],   at: [-4.0, 1.5, -0.6], morph: 1,    hub: 0, side: -1, span: 6 },
   flow:    { cam: [-1.4, 4.4, 8.4],   at: [3.6, 1.6, -1.4],  morph: 1,    hub: 0, side: 1,  span: 7 },
   system:  { cam: [7.4, 2.9, 7.4],    at: [9.6, 2.6, -1.6],  morph: 1,    hub: 0, side: -1, span: 9 },
+  grow:    { cam: [-10.5, 12.5, 23],  at: [-0.5, 0.6, 3.2],  morph: 1,    hub: 0, side: 1,  span: 15, grow: 1 },
   suite:   { cam: [0, 20.5, 16.5],    at: [0, 5.6, 0],       morph: 1,    hub: 1, side: 1,  span: 17.6 },
   close:   { cam: [-1.6, 4.4, 14.5],  at: [0, 4.1, 0],       morph: 0,    hub: 0, side: -1, span: 7 },
 };
@@ -46,40 +48,60 @@ export function startScene(canvas, { reduced = false } = {}) {
   const small = Math.min(innerWidth, innerHeight) < 700;
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.04;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   let ratio = Math.min(devicePixelRatio || 1, small ? 1.6 : 1.8);
 
   const scene = new T.Scene();
   scene.background = new T.Color(BG);
-  scene.fog = new T.Fog(BG, 16, 46);
+  scene.fog = new T.Fog(BG, 15, 52);
   const camera = new T.PerspectiveCamera(34, 1, 0.1, 160);
 
   studio(renderer, scene);
+  loadHall(renderer, scene, () => { dirty = true; });
   const key = new T.DirectionalLight(0xeaf0ff, 2.6);
   key.castShadow = true;
   key.shadow.mapSize.setScalar(small ? 1024 : 2048);
-  Object.assign(key.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 34 });
+  Object.assign(key.shadow.camera, { left: -11, right: 11, top: 11, bottom: -11, near: 1, far: 38 });
   key.shadow.bias = -0.0006;
   key.shadow.normalBias = 0.03;
   scene.add(key, key.target);
   const rim = new T.DirectionalLight(0x7c83ff, 1.1);
   scene.add(rim, rim.target);
 
-  const mat = materials();
+  const mat = materials(() => { dirty = true; });
   const mark = buildMark(mat);
   const line = buildLine(mat, mark);
-  const hall = buildHall(mat);
+  const hall = buildHall(mat, small);
   const gantry = buildGantry(mat);
   const robot = buildRobot(mat);
   const store = buildStore(mat);
   const control = buildControl(mat, renderer);
   const hub = buildHub(mat, renderer);
-  scene.add(mark.group, line.group, hall.group, gantry.group, robot.group, store.group, control.group, hub.group);
+  const more = buildMore(mat);
+  scene.add(mark.group, line.group, hall.group, gantry.group, robot.group, store.group, control.group, hub.group, more.group);
+
+  /* ── Camera effects: contact shadows and a soft glow ─────── */
+  // Phones draw straight to the screen. Computers get the effects, and lose
+  // them again one by one if frames take too long (see frame()).
+  let fx = null, ao = null, bloom = null;
+  if (!small && !reduced) {
+    try {
+      const target = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4 });
+      fx = new T.EffectComposer(renderer, target);
+      fx.addPass(new T.RenderPass(scene, camera));
+      ao = new T.GTAOPass(scene, camera, 4, 4);
+      ao.updateGtaoMaterial({ radius: 0.55, distanceExponent: 1.4, thickness: 1.2, scale: 1.15, samples: 12 });
+      ao.updatePdMaterial({ radius: 4, samples: 8 });
+      bloom = new T.UnrealBloomPass(new T.Vector2(4, 4), 0.2, 0.5, 1.5);
+      fx.addPass(ao); fx.addPass(bloom); fx.addPass(new T.OutputPass());
+    } catch { fx = null; }
+  }
+  const glare = fx ? 1.35 : 1.25;            // screens and plates stay bright through the film curve
 
   /* ── Scroll position → state ─────────────────────────────── */
-  const stops = [...document.querySelectorAll('[data-stage]')].map((el) => ({ el, s: STAGES[el.dataset.stage], y: 0 }));
+  const stops = [...document.querySelectorAll('[data-stage]')].map((el) => ({ el, s: { grow: 0, ...STAGES[el.dataset.stage] }, y: 0 }));
   function measure() {
     for (const p of stops) {
       const r = p.el.getBoundingClientRect();
@@ -87,8 +109,8 @@ export function startScene(canvas, { reduced = false } = {}) {
     }
     if (stops[0]) stops[0].y = 0;
   }
-  const now = { cam: new T.Vector3(), at: new T.Vector3(), morph: 0, hub: 0, side: 1, span: 7 };
-  const goal = { cam: new T.Vector3(), at: new T.Vector3(), morph: 0, hub: 0, side: 1, span: 7 };
+  const now = { cam: new T.Vector3(), at: new T.Vector3(), morph: 0, hub: 0, grow: 0, side: 1, span: 7 };
+  const goal = { cam: new T.Vector3(), at: new T.Vector3(), morph: 0, hub: 0, grow: 0, side: 1, span: 7 };
   const a3 = new T.Vector3(), b3 = new T.Vector3();
   function aim() {
     const y = scrollY;
@@ -99,7 +121,7 @@ export function startScene(canvas, { reduced = false } = {}) {
     u = reduced ? Math.round(u) : ease((u - 0.12) / 0.76);
     goal.cam.lerpVectors(a3.fromArray(A.s.cam), b3.fromArray(B.s.cam), u);
     goal.at.lerpVectors(a3.fromArray(A.s.at), b3.fromArray(B.s.at), u);
-    for (const k of ['morph', 'hub', 'side', 'span']) goal[k] = lerp(A.s[k], B.s[k], u);
+    for (const k of ['morph', 'hub', 'grow', 'side', 'span']) goal[k] = lerp(A.s[k], B.s[k], u);
   }
 
   /* ── Size ────────────────────────────────────────────────── */
@@ -108,16 +130,20 @@ export function startScene(canvas, { reduced = false } = {}) {
     W = innerWidth;
     H = canvas.clientHeight || innerHeight;
     portrait = W < 900;
-    renderer.setPixelRatio(ratio);
-    renderer.setSize(W, H, false);
+    size();
     camera.aspect = W / H;
     measure();
     aim();
     settle();
   }
+  function size() {
+    renderer.setPixelRatio(ratio);
+    renderer.setSize(W, H, false);
+    if (fx) { fx.setPixelRatio(ratio); fx.setSize(W, H); if (ao) ao.setSize(W * ratio * 0.6, H * ratio * 0.6); }
+  }
   function settle() {
     now.cam.copy(goal.cam); now.at.copy(goal.at);
-    for (const k of ['morph', 'hub', 'side', 'span']) now[k] = goal[k];
+    for (const k of ['morph', 'hub', 'grow', 'side', 'span']) now[k] = goal[k];
   }
 
   /* ── Pointer ─────────────────────────────────────────────── */
@@ -150,16 +176,19 @@ export function startScene(canvas, { reduced = false } = {}) {
 
     const k = reduced ? 1 : 1 - Math.exp(-dt * 5.5);
     now.cam.lerp(goal.cam, k); now.at.lerp(goal.at, k);
-    for (const n of ['morph', 'hub', 'side', 'span']) now[n] = lerp(now[n], goal[n], k);
+    for (const n of ['morph', 'hub', 'grow', 'side', 'span']) now[n] = lerp(now[n], goal[n], k);
     ptr.sx = lerp(ptr.sx, ptr.x, k * 0.5); ptr.sy = lerp(ptr.sy, ptr.y, k * 0.5);
     draw(reduced ? 7.4 : (t - born) / 1000, reduced ? 1 : clamp((t - born) / 1500, 0, 1));
 
-    // Slow device: first fewer pixels, then no shadows.
+    // Slow device: fewer pixels, then no effects, then no shadows.
     if (!reduced && ++frames > 20) {
       slow = lerp(slow, raw, 0.05);
       if (slow > 34 && frames > 80) {
         frames = 21; slow = 16;
-        if (ratio > 1) { ratio = Math.max(1, ratio - 0.35); renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); }
+        if (ratio > 1.3) { ratio = Math.max(1.3, ratio - 0.35); size(); }
+        else if (ao?.enabled) ao.enabled = false;
+        else if (fx) { fx = null; hub.glare = control.glare = 1.25; size(); }
+        else if (ratio > 1) { ratio = 1; size(); }
         else if (renderer.shadowMap.enabled) { renderer.shadowMap.enabled = false; key.castShadow = false; }
       }
     }
@@ -180,8 +209,8 @@ export function startScene(canvas, { reduced = false } = {}) {
     const sx = portrait ? 0 : -now.side * W * 0.21;
     const sy = portrait ? H * 0.2 : 0;
     camera.setViewOffset(W, H, sx, sy, W, H);
-    scene.fog.near = 16 * back + now.hub * 10;
-    scene.fog.far = 46 * back + now.hub * 14;
+    scene.fog.near = 15 * back + now.hub * 10;
+    scene.fog.far = 52 * back + now.hub * 14;
 
     key.position.set(now.at.x + 5, 13, now.at.z + 8);
     key.target.position.copy(now.at);
@@ -189,8 +218,9 @@ export function startScene(canvas, { reduced = false } = {}) {
     rim.target.position.copy(now.at);
 
     const dim = 1 - now.hub * 0.92;
-    key.intensity = 2.6 * dim; rim.intensity = 1.1 * dim;
-    scene.environmentIntensity = 0.85 * (1 - now.hub * 0.78);
+    key.intensity = 3 * dim; rim.intensity = 0.6 * dim;
+    scene.environmentIntensity = 0.8 * (1 - now.hub * 0.75);
+    scene.backgroundIntensity = 0.24 * (1 - now.hub * 0.8);
     const m = now.morph;
     mark.update(time, m, intro, ptr);
     const beat = time / CYCLE, n = Math.floor(beat), f = beat - n;
@@ -200,8 +230,9 @@ export function startScene(canvas, { reduced = false } = {}) {
     robot.update(m, n, f, line);
     store.update(m - now.hub * 0.24, time);   // racks and screens make room for the ring
     control.update(m - now.hub * 0.24, n);
+    more.update(now.grow, n, f);
     hub.update(time, now.hub, camera, portrait ? 1.08 : 1);
-    renderer.render(scene, camera);
+    fx ? fx.render() : renderer.render(scene, camera);
   }
 
   /* ── Module plates can be pointed at and clicked ─────────── */
@@ -226,6 +257,7 @@ export function startScene(canvas, { reduced = false } = {}) {
   addEventListener('scroll', () => { aim(); dirty = true; }, { passive: true });
   addEventListener('resize', () => { resize(); dirty = true; });
   new ResizeObserver(() => { measure(); aim(); dirty = true; }).observe(document.body);
+  hub.glare = control.glare = glare;
   resize();
   requestAnimationFrame(frame);
 
@@ -256,25 +288,60 @@ function studio(renderer, scene) {
   pm.dispose();
 }
 
-function materials() {
+// A 360 degree picture of the hall in tools/films: soft in the background and
+// in every reflection. The lamps are added again because a picture cannot be
+// as bright as a lamp.
+function loadHall(renderer, scene, done) {
+  new T.TextureLoader().load(new URL('../img/3d/hall.jpg', import.meta.url).href, (tx) => {
+    tx.colorSpace = T.SRGBColorSpace; tx.mapping = T.EquirectangularReflectionMapping;
+    const room = new T.Scene(), sky = new T.Mesh(new T.SphereGeometry(30, 48, 32), new T.MeshBasicMaterial({ map: tx, side: T.BackSide }));
+    sky.scale.x = -1; sky.material.side = T.DoubleSide; sky.rotation.y = Math.PI / 2; room.add(sky);
+    const lamp = (x, y, z, w, h, power, color) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(color).multiplyScalar(power), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); room.add(m); };
+    for (const x of [-10.5, -3.5, 3.5, 10.5]) for (const z of [-9, -2.5, 4]) lamp(x, 7.5, z, 3.2, 0.5, 15, 0xeaf2ff);
+    lamp(9, 5, 9, 5, 3.4, 5, 0xfff0dc); lamp(-10, 3, -5, 2, 7, 5, 0x7d86ff); lamp(0, 5.8, -14, 18, 1, 3, 0x9fc0ff);
+    const pm = new T.PMREMGenerator(renderer);
+    scene.environment = pm.fromScene(room, 0.012).texture;
+    scene.background = tx; scene.backgroundBlurriness = 0.32;
+    pm.dispose(); done();
+  });
+}
+
+function materials(done = () => {}) {
+  const loader = new T.TextureLoader();
+  const pic = (name, x = 1, y = 1, color = false) => {
+    const t = loader.load(new URL(`../img/3d/${name}.jpg`, import.meta.url).href, done);
+    t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(x, y); t.anisotropy = 8;
+    if (color) t.colorSpace = T.SRGBColorSpace;
+    return t;
+  };
+  const brushed = pic('brushed'), grain = pic('paint', 2, 2);
   const std = (color, metalness, roughness, more) => new T.MeshStandardMaterial({ color, metalness, roughness, ...more });
+  const coat = (color, roughness, more) => new T.MeshPhysicalMaterial({ color, metalness: 0, roughness, clearcoat: 0.3, clearcoatRoughness: 0.25, roughnessMap: grain, bumpMap: grain, bumpScale: 0.12, ...more });
+  // Roughness pictures are mid-grey, so the numbers here are about twice the result.
   return {
-    steel: std(STEEL, 1, 0.27),
-    brushed: std(0x9aa6b6, 1, 0.42),
-    dark: std(0x222a38, 0.75, 0.48),
-    body: std(0x161d2a, 0.35, 0.55),
-    paint: std(0x4f46e5, 0.25, 0.36),
-    white: std(0xdfe5ee, 0.05, 0.45),
-    carton: std(0xa37e55, 0, 0.86),
-    wood: std(0x7d6244, 0, 0.9),
+    steel: std(0xc9ced6, 1, 0.5, { roughnessMap: brushed, bumpMap: brushed, bumpScale: 0.1 }),
+    brushed: std(0xaeb6c1, 1, 0.74, { roughnessMap: brushed, bumpMap: brushed, bumpScale: 0.25 }),
+    dark: std(0x262b33, 0.1, 0.95, { roughnessMap: grain, bumpMap: grain, bumpScale: 0.2 }),
+    body: std(0x323844, 0.1, 1, { roughnessMap: grain, bumpMap: grain, bumpScale: 0.2 }),
+    paint: coat(0x4644ad, 0.7),
+    white: coat(0xc6cad0, 0.85),
+    carton: std(0xffffff, 0, 0.88, { map: pic('carton', 1, 1, true) }),
+    wood: std(0xa98458, 0, 0.9, { bumpMap: brushed, bumpScale: 1.2 }),
+    yellow: std(0xd39a1c, 0, 0.95, { roughnessMap: grain }),
+    rubber: std(0x14161a, 0, 0.8),
     indigo: std(0x1a1b4b, 0, 0.4, { emissive: INDIGO, emissiveIntensity: 2.4 }),
     cyan: std(0x062a33, 0, 0.4, { emissive: CYAN, emissiveIntensity: 1.6 }),
     red: std(0x3a0713, 0, 0.4, { emissive: RED, emissiveIntensity: 1.8 }),
+    pic,
   };
 }
 
+// Real edges are never perfectly sharp, so boxes are rounded a little.
+const rounded = new Map();
 const box = (w, h, d, material, x = 0, y = 0, z = 0) => {
-  const m = new T.Mesh(new T.BoxGeometry(w, h, d), material);
+  const least = Math.min(w, h, d), key = `${w},${h},${d}`;
+  if (!rounded.has(key)) rounded.set(key, least < 0.03 || Math.max(w, h, d) / least > 90 ? new T.BoxGeometry(w, h, d) : new T.RoundedBoxGeometry(w, h, d, 2, Math.min(0.035, least * 0.18)));
+  const m = new T.Mesh(rounded.get(key), material);
   m.position.set(x, y, z);
   m.castShadow = m.receiveShadow = true;
   return m;
@@ -349,7 +416,7 @@ function buildMark(mat) {
 // The part on the line: a flanged valve body with a bolt circle.
 function valveBody() {
   const v = (x, y) => new T.Vector2(x, y);
-  const body = new T.LatheGeometry([v(0.13, 0), v(0.44, 0), v(0.46, 0.02), v(0.46, 0.1), v(0.44, 0.12), v(0.27, 0.14), v(0.24, 0.2), v(0.24, 0.46), v(0.27, 0.52), v(0.36, 0.54), v(0.38, 0.56), v(0.38, 0.63), v(0.36, 0.65), v(0.15, 0.65), v(0.13, 0.63), v(0.13, 0)], 36);
+  const body = new T.LatheGeometry([v(0.13, 0), v(0.44, 0), v(0.46, 0.02), v(0.46, 0.1), v(0.44, 0.12), v(0.27, 0.14), v(0.24, 0.2), v(0.24, 0.46), v(0.27, 0.52), v(0.36, 0.54), v(0.38, 0.56), v(0.38, 0.63), v(0.36, 0.65), v(0.15, 0.65), v(0.13, 0.63), v(0.13, 0)], 64);
   const bolts = [];
   for (let i = 0; i < 6; i++) {
     const a = (i / 6) * Math.PI * 2;
@@ -366,7 +433,7 @@ function buildLine(mat, mark) {
   const group = new T.Group();
   const HALF = 62, STEP = 0.36;                   // rollers each side of the centre
   const N = HALF * 2 + 1;
-  const rollers = new T.InstancedMesh(new T.CylinderGeometry(1, 1, 1, 14), mat.brushed, N);
+  const rollers = new T.InstancedMesh(new T.CylinderGeometry(1, 1, 1, 22), mat.brushed, N);
   rollers.castShadow = rollers.receiveShadow = true;
   rollers.frustumCulled = false;
   rollers.instanceMatrix.setUsage(T.DynamicDrawUsage);
@@ -383,11 +450,11 @@ function buildLine(mat, mark) {
 
   const partGeo = valveBody();
   const SLOTS = 15;
-  const partMat = new T.MeshStandardMaterial({ color: 0xffffff, metalness: 0.9, roughness: 0.3 });
+  const partMat = new T.MeshStandardMaterial({ name: 'steel', color: 0xffffff, metalness: 1, roughness: 0.27 });
   const parts = new T.InstancedMesh(partGeo, partMat, SLOTS);
   const trays = new T.InstancedMesh(new T.BoxGeometry(1.15, 0.07, 1.12), mat.body, SLOTS);
   for (const p of [parts, trays]) { p.castShadow = p.receiveShadow = true; p.frustumCulled = false; group.add(p); }
-  const held = new T.Mesh(partGeo, new T.MeshStandardMaterial({ color: 0xff5470, metalness: 0.75, roughness: 0.34 }));
+  const held = new T.Mesh(partGeo, new T.MeshStandardMaterial({ name: 'badpart', color: 0xff5470, metalness: 0.75, roughness: 0.34 }));
   held.castShadow = true;
   group.add(held);
   const good = new T.Color(STEEL), bad = new T.Color(0xff5470);
@@ -464,9 +531,9 @@ function buildLine(mat, mark) {
 
 /* ════ The hall: floor, aisle, light strips ═══════════════════ */
 
-function buildHall(mat) {
+function buildHall(mat, small) {
   const group = new T.Group();
-  const floor = new T.Mesh(new T.PlaneGeometry(220, 160), new T.MeshStandardMaterial({ color: 0x0c1230, metalness: 0.55, roughness: 0.72, envMapIntensity: 0.5 }));
+  const tile = 9, floor = new T.Mesh(new T.PlaneGeometry(180, 126), new T.MeshStandardMaterial({ color: 0x5c626e, metalness: 0, roughness: 1.35, map: mat.pic('concrete', 180 / tile, 126 / tile, true), roughnessMap: mat.pic('concrete-r', 180 / tile, 126 / tile), envMapIntensity: 0.8 }));
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   group.add(floor);
@@ -476,11 +543,11 @@ function buildHall(mat) {
   for (let i = -30; i <= 30; i++) pts.push(-45, 0.004, i, 45, 0.004, i);
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(pts, 3));
-  const grid = new T.LineSegments(g, new T.LineBasicMaterial({ color: 0x5b6b8c, transparent: true, opacity: 0.13 }));
+  const grid = new T.LineSegments(g, new T.LineBasicMaterial({ color: 0x5b6b8c, transparent: true, opacity: 0.05 }));
   group.add(grid);
 
   // The aisle edge is a scale too: a long tick every fifth mark.
-  const marks = new T.InstancedMesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ color: 0x8c99b3, transparent: true, opacity: 0.55 }), 163);
+  const marks = new T.InstancedMesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ color: 0xc99a2e, transparent: true, opacity: 0.8 }), 163);
   const M = new T.Matrix4(), q = new T.Quaternion().setFromEuler(new T.Euler(-Math.PI / 2, 0, 0));
   for (let i = 0; i < 161; i++) {
     const long = i % 5 === 0 ? 0.42 : 0.2;
@@ -492,18 +559,33 @@ function buildHall(mat) {
   group.add(marks);
 
   const lamps = new T.Group();
-  const glow = new T.MeshBasicMaterial({ color: 0xb9c6ff });
-  for (let x = -20; x <= 20; x += 5) for (const z of [-9, -4.5]) lamps.add(new T.Mesh(new T.BoxGeometry(2.6, 0.05, 0.12), glow).translateX(x).translateY(7.4).translateZ(z));
-  for (let x = -22.5; x <= 22.5; x += 7.5) lamps.add(box(0.3, 9, 0.3, mat.body, x, 4.5, -10.5));
+  const glow = new T.MeshBasicMaterial({ color: new T.Color(0xdfe9ff).multiplyScalar(3) });
+  for (let x = -20; x <= 20; x += 5) for (const z of [-10.5, -5.5]) lamps.add(new T.Mesh(new T.BoxGeometry(2.6, 0.05, 0.12), glow).translateX(x).translateY(7.4).translateZ(z));
+  // Ribbed steel wall
+  const cv = document.createElement('canvas'); cv.width = 64; cv.height = 4;
+  const c2 = cv.getContext('2d'), gr = c2.createLinearGradient(0, 0, 64, 0);
+  for (const [t, v] of [[0, 88], [0.18, 116], [0.3, 130], [0.62, 124], [0.75, 97], [1, 88]]) gr.addColorStop(t, `rgb(${v},${v + 3},${v + 8})`);
+  c2.fillStyle = gr; c2.fillRect(0, 0, 64, 4);
+  const rib = new T.CanvasTexture(cv); rib.colorSpace = T.SRGBColorSpace; rib.wrapS = rib.wrapT = T.RepeatWrapping; rib.repeat.set(210, 1); rib.anisotropy = 8;
+  const wall = new T.Mesh(new T.PlaneGeometry(70, 11), new T.MeshStandardMaterial({ color: 0x8b93a3, map: rib, metalness: 0.2, roughness: 0.65 })); wall.position.set(0, 5.5, -14); lamps.add(wall);
+  const glass = new T.MeshBasicMaterial({ color: new T.Color(0x86a8e8).multiplyScalar(0.4) });
+  for (let x = -29.5; x <= 30; x += 6.5) lamps.add(new T.Mesh(new T.BoxGeometry(5.2, 1.2, 0.1), glass).translateX(x).translateY(8.6).translateZ(-13.9));
+  const duct = tube(0.36, 64, mat.brushed, 0, 7.1, -12.6, 32); duct.rotation.z = Math.PI / 2; lamps.add(duct);
+  // Steel columns, and the machines next door.
+  for (let x = -26; x <= 26; x += 6.5) for (const a of [-0.17, 0.17]) lamps.add(box(0.05, 9, 0.36, mat.body, x + a, 4.5, -11), box(0.32, 9, 0.05, mat.body, x, 4.5, -11));
+  if (!small) for (const [x, w, m] of [[-17, 4.4, 'white'], [-11, 3.4, 'body'], [13.5, 4.2, 'white'], [20, 4, 'body']]) {
+    const z = -9.4;
+    lamps.add(box(w, 2.7, 2.2, mat[m], x, 1.45, z), box(w + 0.2, 0.2, 2.3, mat.dark, x, 0.1, z), box(w * 0.5, 1.2, 0.05, mat.rubber, x - w * 0.12, 1.6, z + 1.11));
+    lamps.add(box(w * 0.2, 0.9, 0.09, mat.dark, x + w * 0.34, 1.6, z + 1.13), box(w * 0.15, 0.36, 0.012, mat.cyan, x + w * 0.34, 1.75, z + 1.19));
+  }
   group.add(lamps);
   return {
     group,
     update(m, hub) {
       const k = between(m, 0.7, 1);
       marks.visible = k > 0.01;
-      lamps.visible = marks.visible && hub < 0.3;
-      marks.material.opacity = 0.55 * k;
-      lamps.position.y = (1 - k) * 6;
+      lamps.visible = hub < 0.3;
+      marks.material.opacity = 0.8 * k;
     },
   };
 }
@@ -557,6 +639,10 @@ function buildRobot(mat) {
   wrist.add(joint(0.15, 0.4, mat.dark), tube(0.09, 0.3, mat.brushed, 0, -0.18, 0, 16), box(0.62, 0.08, 0.16, mat.dark, 0, -0.36, 0));
   const jawA = box(0.06, 0.26, 0.14, mat.brushed, 0.3, -0.5, 0), jawB = box(0.06, 0.26, 0.14, mat.brushed, -0.3, -0.5, 0);
   wrist.add(jawA, jawB);
+  for (const [part, rad, w] of [[arm1, 0.2, 0.72], [arm2, 0.16, 0.62], [wrist, 0.1, 0.46]]) { const cap = tube(rad, w, mat.brushed, 0, 0, 0, 32); cap.rotation.z = Math.PI / 2; part.add(cap); }
+  for (const [part, len, x, y] of [[arm1, L1 * 0.86, 0.19, 0.12], [arm2, L2 * 0.84, 0.155, 0.1]]) { const h = tube(0.035, len, mat.rubber, x, y, len / 2 + 0.05, 12); h.rotation.x = Math.PI / 2; part.add(h); }
+  arm1.add(tube(0.17, 0.34, mat.dark, -0.3, 0, 0, 24)); arm2.add(tube(0.14, 0.42, mat.dark, 0, 0.16, 0.12, 24));
+  for (let i = 0; i < 8; i++) base.add(tube(0.028, 0.03, mat.steel, Math.cos(i * Math.PI / 4) * 0.46, 0.17, Math.sin(i * Math.PI / 4) * 0.46, 6));
   // Hold bin
   const tray = new T.Group(); tray.position.set(bin.x, 0, bin.z); group.add(tray);
   tray.add(box(1.5, 0.5, 1.3, mat.dark, 0, 0.25, 0), box(1.56, 0.06, 1.36, mat.red, 0, 0.53, 0), box(1.36, 0.04, 1.16, mat.body, 0, 0.56, 0));
@@ -612,10 +698,10 @@ function buildRobot(mat) {
 function buildStore(mat) {
   const group = new T.Group();
   const bays = 4, levels = 3, bw = 1.9, lh = 1.25, X0 = -0.4;
-  const unit = new T.BoxGeometry(1, 1, 1);
+  const unit = new T.BoxGeometry(1, 1, 1), soft = new T.RoundedBoxGeometry(1, 1, 1, 2, 0.02);
   const M = new T.Matrix4(), q = new T.Quaternion();
   const inst = (list, material) => {
-    const im = new T.InstancedMesh(unit, material, list.length);
+    const im = new T.InstancedMesh(soft, material, list.length);
     list.forEach(([x, y, z, w, h, d], i) => im.setMatrixAt(i, M.compose(new T.Vector3(x, y, z), q, new T.Vector3(w, h, d))));
     im.castShadow = im.receiveShadow = true; im.frustumCulled = false;
     group.add(im); return im;
@@ -636,10 +722,12 @@ function buildStore(mat) {
       }
     }
   }
-  inst(posts, mat.paint); inst(beams, mat.brushed); inst(pallets, mat.wood);
-  const c = inst(cartons, new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 }));
+  inst(posts, mat.paint); inst(beams, mat.yellow); inst(pallets, mat.wood);
+  const c = inst(cartons, new T.MeshStandardMaterial({ name: 'carton', color: 0xffffff, roughness: 0.88, map: mat.carton.map }));
+  // A shipping label on the front of each carton.
+  inst(cartons.map(([x, y, z, w, h, d], i) => [x + (i % 2 ? 0.12 : -0.1), y + 0.02, z + d / 2 + 0.003, 0.22, 0.14, 0.004]), new T.MeshStandardMaterial({ name: 'label', color: 0xe8eaee, roughness: 0.6 }));
   const col = new T.Color();
-  cartons.forEach((_, i) => c.setColorAt(i, col.setHSL(0.085, 0.3 + rnd() * 0.08, 0.36 + rnd() * 0.12)));
+  cartons.forEach((_, i) => c.setColorAt(i, col.setHSL(0.09, 0.12, 0.72 + rnd() * 0.2)));
 
   // Mobile robot with a pallet, driving the marked aisle.
   const amr = new T.Group(); group.add(amr);
@@ -665,11 +753,11 @@ function buildControl(mat, renderer) {
     const cv = document.createElement('canvas'); cv.width = 1024; cv.height = Math.round((1024 * h) / w);
     const tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     const g = new T.Group(); g.position.set(x, y, z); g.rotation.y = ry;
-    const face = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: tx, toneMapped: false, fog: false }));
-    face.position.z = 0.061;
+    const face = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ name: 'sign', map: tx, toneMapped: false, fog: false }));
+    face.userData.sign = cv; face.position.z = 0.061;
     g.add(box(w + 0.14, h + 0.14, 0.11, mat.dark), face);
     group.add(g);
-    screens.push({ cv, tx, painter });
+    screens.push({ cv, tx, painter, face });
   };
   screen(3.4, 1.95, X, 3.35, -2.0, 0, paintLines);
   screen(2.3, 1.95, X - 2.95, 3.35, -1.62, 0.32, paintOee);
@@ -687,6 +775,7 @@ function buildControl(mat, renderer) {
   return {
     group,
     relabel() { shown = null; },
+    set glare(v) { screens.forEach((s) => s.face.material.color.setScalar(v)); },
     update(m, n) {
       if (!rise(group, m, 0.8)) return;
       if (n !== shown) { shown = n; paint(n); }
@@ -743,6 +832,45 @@ function paintTrend(cv, n) {
   c.fillStyle = '#94a3b8'; c.font = `400 40px ${SANS}`; c.fillText('Inside the limits', x0, H * 0.95);
 }
 
+/* ════ Growth: two more lines rise beside the first ══════════ */
+
+function buildMore(mat) {
+  const group = new T.Group(), COUNT = 13, L = 40;
+  const unit = new T.BoxGeometry(1, 1, 1), M = new T.Matrix4(), p = new T.Vector3(), q = new T.Quaternion(), s = new T.Vector3();
+  const roll = new T.Quaternion().setFromEuler(new T.Euler(Math.PI / 2, 0, 0)), geo = valveBody();
+  const lines = [6.4, 10].map((z) => {
+    const g = new T.Group(); g.position.z = z; group.add(g);
+    g.add(box(L, 0.2, 0.09, mat.steel, 0, LINE_Y, 0.72), box(L, 0.2, 0.09, mat.steel, 0, LINE_Y, -0.72));
+    const n = Math.floor(L / 0.45), bars = new T.InstancedMesh(new T.CylinderGeometry(0.085, 0.085, 1.34, 10), mat.brushed, n);
+    for (let i = 0; i < n; i++) bars.setMatrixAt(i, M.compose(p.set((i - n / 2) * 0.45, LINE_Y, 0), roll, s.set(1, 1, 1)));
+    const parts = new T.InstancedMesh(geo, mat.steel, COUNT), trays = new T.InstancedMesh(unit, mat.body, COUNT);
+    for (const m of [bars, parts, trays]) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; g.add(m); }
+    for (let x = -18; x <= 18; x += 4) for (const e of [-0.7, 0.7]) g.add(box(0.12, 0.86, 0.12, mat.dark, x, 0.43, e));
+    for (const x of [-3.2, 3.2, 9.6]) {
+      for (const e of [-1.15, 1.15]) g.add(box(0.36, 2.5, 0.26, mat.white, x, 1.25, e));
+      g.add(box(0.46, 0.36, 2.8, mat.white, x, 2.6, 0), box(0.48, 0.05, 2.6, mat.indigo, x, 2.4, 0), box(0.4, 0.5, 0.4, mat.paint, x, 2.2, 0));
+    }
+    return { g, parts, trays };
+  });
+  return {
+    group,
+    update(k, n, f) {
+      group.visible = k > 0.002;
+      if (!group.visible) return;
+      const go = ease(f / 0.5);
+      lines.forEach(({ g, parts, trays }, i) => {
+        g.position.y = (between(k, 0.15 + i * 0.3, 0.65 + i * 0.35) - 1) * 4;
+        for (let j = 0; j < COUNT; j++) {
+          const x = (j - 7 + go) * PITCH;
+          trays.setMatrixAt(j, M.compose(p.set(x, LINE_Y + 0.125, 0), q, s.set(1.15, 0.07, 1.12)));
+          parts.setMatrixAt(j, M.compose(p.set(x, LINE_Y + 0.16, 0), q, s.set(1, 1, 1)));
+        }
+        parts.instanceMatrix.needsUpdate = trays.instanceMatrix.needsUpdate = true;
+      });
+    },
+  };
+}
+
 /* ════ The Suite: twenty modules around one hub ═══════════════ */
 
 function buildHub(mat, renderer) {
@@ -793,7 +921,7 @@ function buildHub(mat, renderer) {
   const from = new T.Vector3(), to = new T.Vector3(), unit = new T.Vector3(1, 1, 1), none = new T.Quaternion();
 
   return {
-    group, plates,
+    group, plates, glare: 1,
     relabel() { plates.forEach(label); drawn = true; },
     hover(id) { hovered = id; },
     area(id) { areaOn = id; },
@@ -815,7 +943,7 @@ function buildHub(mat, renderer) {
         p.quaternion.copy(camera.quaternion);
         const dim = on === false ? 0.34 : 1;
         d.dim = lerp(d.dim ?? 1, dim, 0.12);
-        d.face.color.setScalar(d.dim);
+        d.face.color.setScalar(d.dim * this.glare);
         const arr = links[i].geometry.attributes.position;
         from.set(p.position.x, 0, p.position.z).normalize().multiplyScalar(1.85);
         to.copy(p.position); to.y -= 0.5;
@@ -831,4 +959,4 @@ function buildHub(mat, renderer) {
 }
 
 // Also used by tools/films to render the videos in the same style.
-export { studio, materials, box, tube, valveBody };
+export { studio, materials, box, tube, valveBody, buildMark, buildLine, buildGantry, buildRobot, buildStore, buildControl, buildMore };
