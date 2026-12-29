@@ -13,6 +13,9 @@ const BASE = process.env.BASE || 'http://127.0.0.1:8123', ROOT = path.join(__dir
     await p.setContent(`<body style="margin:0"><div style="width:${W}px;height:${Math.round((W * h) / w)}px">${svg.replace('<svg ', '<svg width="100%" height="100%" ')}</div>`);
     await p.locator('div').screenshot({ path: at('png', f.replace('.svg', '.png')), omitBackground: true });
   }
+  // The site itself uses these two from img/.
+  fs.copyFileSync(at('png', 'orpulus-app-icon.png'), path.join(ROOT, 'img/app-icon.png'));
+  fs.copyFileSync(at('png', 'orpulus-mark-light-background.png'), path.join(ROOT, 'img/logo.png'));
   await p.goto(`${BASE}/tools/brand/social.html`); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(600);
   for (const id of ['linkedin-banner', 'business-card-front', 'business-card-back', 'profile-dark', 'profile-indigo']) await p.locator(`#${id}`).screenshot({ path: at('social', `${id}.png`) });
   await p.locator('#share').screenshot({ path: path.join(ROOT, 'img/share.jpg'), type: 'jpeg', quality: 88 });
