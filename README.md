@@ -25,7 +25,7 @@ Open http://localhost:8000. The page needs a server (not `file://`) because it u
 | `js/floor.js` | The film player and the "groups of ten against one at a time" race |
 | `video/` | Five looping films and their preview pictures |
 | `img/3d/` | Surface pictures and the 360 degree hall used by the live scene, made by `tools/films/textures.py` |
-| `brand/` | The brand guide, logos, social pictures and the downloadable kit |
+| `brand/` | The brand guide, logos, social pictures and the downloadable kit. The site does not link to it or need it |
 | `tools/` | Not needed on the server. See below |
 | `js/vendor/` | three.js, trimmed to what the scene uses. `three-entry.js` explains how to rebuild it |
 | `privacy.html` | The privacy policy. Update it, and its date, if the site starts to collect or share anything new |
