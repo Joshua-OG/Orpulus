@@ -182,7 +182,7 @@
 		<div class="panel mt stack" id="ai-apps">
 			<div class="row between">
 				<h3 style="margin:0">🤖 AI apps (Claude & ChatGPT)</h3>
-				{#if settings.appKey}<span class="badge good">connected key · made {when(settings.appKey.created)} · last used {when(settings.appKey.lastUsed)}</span>{:else}<span class="badge">off</span>{/if}
+				{#if settings.appKey}{#if settings.appKey.lastUsed}<span class="badge good">connected · last used {when(settings.appKey.lastUsed)}</span>{:else}<span class="badge">key made {when(settings.appKey.created)} · no app has connected yet</span>{/if}{:else}<span class="badge">off</span>{/if}
 			</div>
 			<p class="small muted">Let the Claude or ChatGPT app on your PC plan game night: "what can 6 of us play in teams?", "open a Quiz Night room", "who won?". Apps can open rooms and read scores; they can't see secret cards, change accounts or open PIN-locked games.</p>
 			<div class="row">
@@ -197,7 +197,16 @@
 			{/if}
 			<div class="grid two">
 				<div class="stack">
-					<h4>Remote connector</h4><p>{origin}/mcp</p>
+					<h4 style="margin:0">Claude app</h4>
+					<ol class="small steps">
+						<li>In Claude, open <b>Settings → Connectors</b> and choose <b>Add custom connector</b>.</li>
+						<li>Name it <b>Games</b> and paste this address:
+							<input readonly aria-label="Connector address" value="{origin}/mcp" onclick={(e) => e.currentTarget.select()} class="mt" /></li>
+						<li>Under <b>Request headers</b>, add a header named <span class="kbd">Authorization</span> with this value:
+							<input readonly aria-label="Authorization header value" value="Bearer {newKey || 'PASTE-YOUR-APP-KEY'}" onclick={(e) => e.currentTarget.select()} class="mt" /></li>
+						<li>Leave the sign-in (OAuth) boxes empty, then add it and turn it on in a chat.</li>
+					</ol>
+					{#if !newKey}<p class="small muted">The key is shown only once. If you didn't save it, make a new one and the boxes here fill in.</p>{/if}
 				</div>
 				<div class="stack">
 					<h4 style="margin:0">ChatGPT app (Codex)</h4>
@@ -218,7 +227,7 @@
 				</div>
 				<p class="small muted">Games always serve questions this group hasn't seen yet first. "Unseen" is how many are left before repeats start.</p>
 				<div class="alert small">
-					<b>Add new questions from the Claude app:</b> with the orpulus.com/games extension turned on, say for example
+					<b>Add new questions from the Claude app:</b> with the Games connector above turned on, say for example
 					<i>"Add 30 new science trivia questions to orpulus.com/games"</i> or <i>"Top up whichever game pools are running low"</i>. Claude writes them; this site checks and de-duplicates them.
 				</div>
 				<label class="row small">

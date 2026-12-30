@@ -8,9 +8,13 @@ const reply = (body, status = 200) => new Response(body == null ? null : JSON.st
 
 export async function POST({ request, url, getClientAddress }) {
 	if (!rateLimit(`mcp:${getClientAddress()}`, 240, 60_000)) return reply({ jsonrpc: '2.0', id: null, error: { code: -32000, message: 'Slow down' } }, 429);
-	const user = userForKey(request.headers.get('authorization'));
+	// Some web servers drop the Authorization header, so X-Api-Key works too.
+	const apiKey = request.headers.get('x-api-key');
+	const auth = request.headers.get('authorization') || (apiKey ? `Bearer ${apiKey.replace(/^Bearer\s+/i, '')}` : null);
+	const user = userForKey(auth);
 	if (!user) {
-		return new Response(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Missing or wrong app key. Make one in Admin → AI apps.' } }), {
+		const message = auth ? 'Wrong app key. Copy it again, or make a new one in Admin → AI apps.' : 'No app key was sent. Add the Authorization header from Admin → AI apps.';
+		return new Response(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32001, message } }), {
 			status: 401,
 			headers: { ...headers, 'www-authenticate': 'Bearer realm="orpulus.com/games"' }
 		});

@@ -19,13 +19,15 @@ async function POST({ request, url, getClientAddress }) {
 			message: "Slow down"
 		}
 	}, 429);
-	const user = userForKey(request.headers.get("authorization"));
+	const apiKey = request.headers.get("x-api-key");
+	const auth = request.headers.get("authorization") || (apiKey ? `Bearer ${apiKey.replace(/^Bearer\s+/i, "")}` : null);
+	const user = userForKey(auth);
 	if (!user) return new Response(JSON.stringify({
 		jsonrpc: "2.0",
 		id: null,
 		error: {
 			code: -32001,
-			message: "Missing or wrong app key. Make one in Admin → AI apps."
+			message: auth ? "Wrong app key. Copy it again, or make a new one in Admin → AI apps." : "No app key was sent. Add the Authorization header from Admin → AI apps."
 		}
 	}), {
 		status: 401,

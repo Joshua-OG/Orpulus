@@ -94,14 +94,20 @@ function _page($$renderer, $$props) {
 			if (settings.ai.enabled) $$renderer.push(`<!--[0--><b class="good svelte-1jef3w8">enabled</b> (${escape_html(settings.ai.model)}) · ${escape_html(settings.aiToday)} calls today · limit ${escape_html(settings.ai.limit)}/user/day`);
 			else $$renderer.push(`<!--[-1--><b class="warn svelte-1jef3w8">offline</b> — set <span class="kbd">ANTHROPIC_API_KEY</span> to enable stories, dungeon master &amp; generators. Games fall back to built-in content.`);
 			$$renderer.push(`<!--]--></div></div></div> <div class="panel mt stack" id="tv"><h3 style="margin:0">📺 Living-room TV</h3> <p class="small">Open <b>${escape_html(origin)}/tv</b> and enter your room code.</p> <div class="row"><a class="btn small"${attr("href", `${stringify(BASE)}/tv`)} target="_blank">Open TV page</a></div></div> <div class="panel mt stack" id="ai-apps"><div class="row between"><h3 style="margin:0">🤖 AI apps (Claude &amp; ChatGPT)</h3> `);
-			if (settings.appKey) $$renderer.push(`<!--[0--><span class="badge good svelte-1jef3w8">connected key · made ${escape_html(when(settings.appKey.created))} · last used ${escape_html(when(settings.appKey.lastUsed))}</span>`);
-			else $$renderer.push(`<!--[-1--><span class="badge">off</span>`);
+			if (settings.appKey) {
+				$$renderer.push("<!--[0-->");
+				if (settings.appKey.lastUsed) $$renderer.push(`<!--[0--><span class="badge good svelte-1jef3w8">connected · last used ${escape_html(when(settings.appKey.lastUsed))}</span>`);
+				else $$renderer.push(`<!--[-1--><span class="badge">key made ${escape_html(when(settings.appKey.created))} · no app has connected yet</span>`);
+				$$renderer.push(`<!--]-->`);
+			} else $$renderer.push(`<!--[-1--><span class="badge">off</span>`);
 			$$renderer.push(`<!--]--></div> <p class="small muted">Let the Claude or ChatGPT app on your PC plan game night: "what can 6 of us play in teams?", "open a Quiz Night room", "who won?". Apps can open rooms and read scores; they can't see secret cards, change accounts or open PIN-locked games.</p> <div class="row"><button class="btn primary">🔑 ${escape_html(settings.appKey ? "Make a new app key" : "Make an app key")}</button> `);
 			if (settings.appKey) $$renderer.push(`<!--[0--><button class="btn ghost">Disconnect apps</button>`);
 			else $$renderer.push("<!--[-1-->");
 			$$renderer.push(`<!--]--></div> `);
 			$$renderer.push("<!--[-1-->");
-			$$renderer.push(`<!--]--> <div class="grid two"><div class="stack"><h4>Remote connector</h4><p>${escape_html(origin)}/mcp</p></div> <div class="stack"><h4 style="margin:0">ChatGPT app (Codex)</h4> <ol class="small steps svelte-1jef3w8"><li>Open <span class="kbd">%USERPROFILE%\\.codex\\config.toml</span> (create it if it's missing).</li> <li>Add these lines and restart the app:</li></ol> <textarea readonly="" aria-label="Codex settings" rows="3" class="mono small svelte-1jef3w8">`);
+			$$renderer.push(`<!--]--> <div class="grid two"><div class="stack"><h4 style="margin:0">Claude app</h4> <ol class="small steps svelte-1jef3w8"><li>In Claude, open <b>Settings → Connectors</b> and choose <b>Add custom connector</b>.</li> <li>Name it <b>Games</b> and paste this address: <input readonly="" aria-label="Connector address"${attr("value", `${stringify(origin)}/mcp`)} class="mt"/></li> <li>Under <b>Request headers</b>, add a header named <span class="kbd">Authorization</span> with this value: <input readonly="" aria-label="Authorization header value"${attr("value", `Bearer ${stringify("PASTE-YOUR-APP-KEY")}`)} class="mt"/></li> <li>Leave the sign-in (OAuth) boxes empty, then add it and turn it on in a chat.</li></ol> `);
+			$$renderer.push(`<!--[0--><p class="small muted">The key is shown only once. If you didn't save it, make a new one and the boxes here fill in.</p>`);
+			$$renderer.push(`<!--]--></div> <div class="stack"><h4 style="margin:0">ChatGPT app (Codex)</h4> <ol class="small steps svelte-1jef3w8"><li>Open <span class="kbd">%USERPROFILE%\\.codex\\config.toml</span> (create it if it's missing).</li> <li>Add these lines and restart the app:</li></ol> <textarea readonly="" aria-label="Codex settings" rows="3" class="mono small svelte-1jef3w8">`);
 			const $$body = escape_html(codexToml());
 			if ($$body) $$renderer.push(`${$$body}`);
 			$$renderer.push(`</textarea></div></div></div> `);
@@ -109,7 +115,7 @@ function _page($$renderer, $$props) {
 				$$renderer.push(`<!--[0--><div class="panel mt stack" id="questions"><div class="row between"><h3 style="margin:0">🧠 Question pools</h3> `);
 				if (qbank.ai) $$renderer.push(`<!--[0--><span class="badge good svelte-1jef3w8">server AI on</span>`);
 				else $$renderer.push(`<!--[-1--><span class="badge">server AI off</span>`);
-				$$renderer.push(`<!--]--></div> <p class="small muted">Games always serve questions this group hasn't seen yet first. "Unseen" is how many are left before repeats start.</p> <div class="alert small"><b>Add new questions from the Claude app:</b> with the orpulus.com/games extension turned on, say for example <i>"Add 30 new science trivia questions to orpulus.com/games"</i> or <i>"Top up whichever game pools are running low"</i>. Claude writes them; this site checks and de-duplicates them.</div> <label class="row small"><input type="checkbox"${attr("checked", qbank.auto, true)}${attr("disabled", !qbank.ai || false, true)} style="width:auto"/> Auto top-up: every 3 hours the server's AI adds 20 questions to the pools running lowest (under ${escape_html(qbank.lowWater)} unseen).</label> `);
+				$$renderer.push(`<!--]--></div> <p class="small muted">Games always serve questions this group hasn't seen yet first. "Unseen" is how many are left before repeats start.</p> <div class="alert small"><b>Add new questions from the Claude app:</b> with the Games connector above turned on, say for example <i>"Add 30 new science trivia questions to orpulus.com/games"</i> or <i>"Top up whichever game pools are running low"</i>. Claude writes them; this site checks and de-duplicates them.</div> <label class="row small"><input type="checkbox"${attr("checked", qbank.auto, true)}${attr("disabled", !qbank.ai || false, true)} style="width:auto"/> Auto top-up: every 3 hours the server's AI adds 20 questions to the pools running lowest (under ${escape_html(qbank.lowWater)} unseen).</label> `);
 				if (!qbank.ai) $$renderer.push(`<!--[0--><p class="tiny dim">Needs <span class="kbd">ANTHROPIC_API_KEY</span> on the server. Until then, use the Claude app as above.</p>`);
 				else $$renderer.push("<!--[-1-->");
 				$$renderer.push(`<!--]--> `);
