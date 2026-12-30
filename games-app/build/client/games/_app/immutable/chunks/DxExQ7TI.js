@@ -1,0 +1,1 @@
+var e=`gjl_last_room`;function t({code:t,gameId:n}){try{localStorage.setItem(e,JSON.stringify({code:t,gameId:n,at:Date.now()}))}catch{}}function n(){try{localStorage.removeItem(e)}catch{}}function r(){try{let t=JSON.parse(localStorage.getItem(e)||`null`);if(t&&/^[A-Z]{4}$/.test(t.code)&&Date.now()-t.at<216e5)return t}catch{}return null}export{r as n,t as r,n as t};

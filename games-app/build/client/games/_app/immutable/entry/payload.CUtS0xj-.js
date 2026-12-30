@@ -1,0 +1,1 @@
+var e,t=(e=void 0)==null?{}:e;function n(e){t=e}export{t as payload,n as set_payload};

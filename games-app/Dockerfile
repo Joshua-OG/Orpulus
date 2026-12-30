@@ -1,7 +1,7 @@
 # orpulus.com/games — SvelteKit + Socket.IO game server
 FROM node:24-bookworm-slim AS build
 WORKDIR /app
-COPY package.json package-lock.json .npmrc ./
+COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
 RUN npm run build && npm test && node tests/e2e/public.mjs && npm prune --omit=dev

@@ -1,7 +1,7 @@
-// SQLite persistence using Node's built-in `node:sqlite` (no native deps).
+// SQLite persistence (see sqlite.js for the driver).
 // Shared by SvelteKit endpoints and the Socket.IO realtime server; both run in
 // the same Node process in production. A globalThis singleton keeps one handle.
-import { DatabaseSync } from 'node:sqlite';
+import { openDatabase } from './sqlite.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -89,7 +89,7 @@ CREATE TABLE IF NOT EXISTS settings (
 
 function open() {
 	if (DB_FILE !== ':memory:') fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });
-	const db = new DatabaseSync(DB_FILE);
+	const db = openDatabase(DB_FILE);
 	db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
 	db.exec(SCHEMA);
 	return db;

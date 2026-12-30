@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
+import { openDatabase } from '../src/lib/server/sqlite.js';
 
 process.env.DATA_DIR = mkdtempSync(join(tmpdir(), 'gjl-improve-'));
 const { CATALOG, CATALOG_BY_ID } = await import('../src/lib/games/catalog.js');
@@ -105,7 +105,7 @@ test('daily backup is a complete copy, made once a day, a week kept', () => {
 	assert.equal(dailyBackup(new Date(Date.UTC(2026, 0, 9, 18))), null);
 	const dir = join(process.env.DATA_DIR, 'backups');
 	assert.deepEqual(readdirSync(dir).sort().map((f) => f.slice(6, 16)), ['03', '04', '05', '06', '07', '08', '09'].map((x) => `2026-01-${x}`));
-	const copy = new DatabaseSync(join(dir, 'games-2026-01-09.db'), { readOnly: true });
+	const copy = openDatabase(join(dir, 'games-2026-01-09.db'));
 	assert.equal(copy.prepare("SELECT value FROM settings WHERE key = 'hello'").get().value, '"world"');
 	copy.close();
 });

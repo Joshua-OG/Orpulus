@@ -1,0 +1,2000 @@
+{
+  ".svelte-kit/generated/build/env/config.js": {
+    "file": "env.js",
+    "name": "env",
+    "src": ".svelte-kit/generated/build/env/config.js",
+    "isEntry": true,
+    "imports": [
+      "_config.js"
+    ]
+  },
+  "_AvatarPicker.CpMfV-xV.css": {
+    "file": "_app/immutable/assets/AvatarPicker.CpMfV-xV.css",
+    "src": "_AvatarPicker.CpMfV-xV.css"
+  },
+  "_AvatarPicker.js": {
+    "file": "chunks/AvatarPicker.js",
+    "name": "AvatarPicker",
+    "imports": [
+      "_server2.js"
+    ],
+    "css": [
+      "_app/immutable/assets/AvatarPicker.CpMfV-xV.css"
+    ]
+  },
+  "_CodeInput.CdZuSQLc.css": {
+    "file": "_app/immutable/assets/CodeInput.CdZuSQLc.css",
+    "src": "_CodeInput.CdZuSQLc.css"
+  },
+  "_CodeInput.js": {
+    "file": "chunks/CodeInput.js",
+    "name": "CodeInput",
+    "imports": [
+      "_server2.js"
+    ],
+    "css": [
+      "_app/immutable/assets/CodeInput.CdZuSQLc.css"
+    ]
+  },
+  "_Countdown.9ZHdhyAU.css": {
+    "file": "_app/immutable/assets/Countdown.9ZHdhyAU.css",
+    "src": "_Countdown.9ZHdhyAU.css"
+  },
+  "_Countdown.js": {
+    "file": "chunks/Countdown.js",
+    "name": "Countdown",
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_index-server.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Countdown.9ZHdhyAU.css"
+    ]
+  },
+  "_Die.CAfYPLac.css": {
+    "file": "_app/immutable/assets/Die.CAfYPLac.css",
+    "src": "_Die.CAfYPLac.css"
+  },
+  "_Die.js": {
+    "file": "chunks/Die.js",
+    "name": "Die",
+    "imports": [
+      "_server2.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Die.CAfYPLac.css"
+    ]
+  },
+  "_DrawCanvas.GM0Hestb.css": {
+    "file": "_app/immutable/assets/DrawCanvas.GM0Hestb.css",
+    "src": "_DrawCanvas.GM0Hestb.css"
+  },
+  "_DrawCanvas.js": {
+    "file": "chunks/DrawCanvas.js",
+    "name": "DrawCanvas",
+    "imports": [
+      "_server2.js"
+    ],
+    "css": [
+      "_app/immutable/assets/DrawCanvas.GM0Hestb.css"
+    ]
+  },
+  "_Duel.T66MVf3Z.css": {
+    "file": "_app/immutable/assets/Duel.T66MVf3Z.css",
+    "src": "_Duel.T66MVf3Z.css"
+  },
+  "_Duel.js": {
+    "file": "chunks/Duel.js",
+    "name": "Duel",
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Duel.T66MVf3Z.css"
+    ]
+  },
+  "_Err.C_KzmGex.css": {
+    "file": "_app/immutable/assets/Err.C_KzmGex.css",
+    "src": "_Err.C_KzmGex.css"
+  },
+  "_Err.js": {
+    "file": "chunks/Err.js",
+    "name": "Err",
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Err.C_KzmGex.css"
+    ]
+  },
+  "_GameFx.BAVAPsCp.css": {
+    "file": "_app/immutable/assets/GameFx.BAVAPsCp.css",
+    "src": "_GameFx.BAVAPsCp.css"
+  },
+  "_GameFx.js": {
+    "file": "chunks/GameFx.js",
+    "name": "GameFx",
+    "imports": [
+      "_base.js",
+      "_catalog.js",
+      "_server2.js",
+      "_index-server.js",
+      "_state.js",
+      "_fx.js",
+      "_room.svelte.js",
+      "_access.js",
+      "_families.js",
+      "_Num.js",
+      "_GameIntro.js"
+    ],
+    "dynamicImports": [
+      "src/lib/games/ui/Quests.svelte",
+      "src/lib/games/ui/Ocho.svelte",
+      "src/lib/games/ui/DatePlan.svelte",
+      "src/lib/games/ui/Deck.svelte",
+      "src/lib/games/ui/Royal.svelte",
+      "src/lib/games/ui/Cards.svelte",
+      "src/lib/games/ui/Pyramid.svelte",
+      "src/lib/games/ui/Dice.svelte",
+      "src/lib/games/ui/Pathboard.svelte",
+      "src/lib/games/ui/Quiz.svelte",
+      "src/lib/games/ui/SubmitVote.svelte",
+      "src/lib/games/ui/TwoTruths.svelte",
+      "src/lib/games/ui/HotTakes.svelte",
+      "src/lib/games/ui/Spectrum.svelte",
+      "src/lib/games/ui/Debate.svelte",
+      "src/lib/games/ui/Categories.svelte",
+      "src/lib/games/ui/Survey.svelte",
+      "src/lib/games/ui/HowWell.svelte",
+      "src/lib/games/ui/SelfQuiz.svelte",
+      "src/lib/games/ui/Paranoia.svelte",
+      "src/lib/games/ui/Spy.svelte",
+      "src/lib/games/ui/Werewolf.svelte",
+      "src/lib/games/ui/Undercover.svelte",
+      "src/lib/games/ui/ClueGrid.svelte",
+      "src/lib/games/ui/Describe.svelte",
+      "src/lib/games/ui/Draw.svelte",
+      "src/lib/games/ui/Telephone.svelte",
+      "src/lib/games/ui/Match.svelte",
+      "src/lib/games/ui/Fantasy.svelte",
+      "src/lib/games/ui/StoryChain.svelte",
+      "src/lib/games/ui/Escape.svelte",
+      "src/lib/games/ui/Reaction.svelte",
+      "src/lib/games/ui/Auction.svelte",
+      "src/lib/games/ui/Bingo.svelte",
+      "src/lib/games/ui/Memory.svelte",
+      "src/lib/games/ui/Typing.svelte",
+      "src/lib/games/ui/TicTacToe.svelte",
+      "src/lib/games/ui/Connect4.svelte",
+      "src/lib/games/ui/Dots.svelte",
+      "src/lib/games/ui/Checkers.svelte",
+      "src/lib/games/ui/Ludo.svelte",
+      "src/lib/games/ui/Chess.svelte",
+      "src/lib/games/ui/Pong.svelte",
+      "src/lib/games/ui/Imposter.svelte"
+    ],
+    "css": [
+      "_app/immutable/assets/GameFx.BAVAPsCp.css"
+    ]
+  },
+  "_GameIntro.DOqCRdss.css": {
+    "file": "_app/immutable/assets/GameIntro.DOqCRdss.css",
+    "src": "_GameIntro.DOqCRdss.css"
+  },
+  "_GameIntro.js": {
+    "file": "chunks/GameIntro.js",
+    "name": "GameIntro",
+    "imports": [
+      "_server2.js",
+      "_index-server.js"
+    ],
+    "css": [
+      "_app/immutable/assets/GameIntro.DOqCRdss.css"
+    ]
+  },
+  "_HostBar.DDHk9u-H.css": {
+    "file": "_app/immutable/assets/HostBar.DDHk9u-H.css",
+    "src": "_HostBar.DDHk9u-H.css"
+  },
+  "_HostBar.js": {
+    "file": "chunks/HostBar.js",
+    "name": "HostBar",
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/HostBar.DDHk9u-H.css"
+    ]
+  },
+  "_Num.CGyuuwRY.css": {
+    "file": "_app/immutable/assets/Num.CGyuuwRY.css",
+    "src": "_Num.CGyuuwRY.css"
+  },
+  "_Num.js": {
+    "file": "chunks/Num.js",
+    "name": "Num",
+    "imports": [
+      "_server2.js",
+      "_classPrivateFieldGet2.js",
+      "_index-server.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Num.CGyuuwRY.css"
+    ]
+  },
+  "_OpenRooms.CPRmOk4I.css": {
+    "file": "_app/immutable/assets/OpenRooms.CPRmOk4I.css",
+    "src": "_OpenRooms.CPRmOk4I.css"
+  },
+  "_OpenRooms.js": {
+    "file": "chunks/OpenRooms.js",
+    "name": "OpenRooms",
+    "imports": [
+      "_server2.js",
+      "_base.js",
+      "_index-server.js",
+      "_catalog.js"
+    ],
+    "css": [
+      "_app/immutable/assets/OpenRooms.CPRmOk4I.css"
+    ]
+  },
+  "_OptionsForm.BZXp9WVH.css": {
+    "file": "_app/immutable/assets/OptionsForm.BZXp9WVH.css",
+    "src": "_OptionsForm.BZXp9WVH.css"
+  },
+  "_OptionsForm.js": {
+    "file": "chunks/OptionsForm.js",
+    "name": "OptionsForm",
+    "imports": [
+      "_server2.js",
+      "_base.js",
+      "_index-server.js"
+    ],
+    "css": [
+      "_app/immutable/assets/OptionsForm.BZXp9WVH.css"
+    ]
+  },
+  "_PlayerChip.DOvqcCyH.css": {
+    "file": "_app/immutable/assets/PlayerChip.DOvqcCyH.css",
+    "src": "_PlayerChip.DOvqcCyH.css"
+  },
+  "_PlayerChip.js": {
+    "file": "chunks/PlayerChip.js",
+    "name": "PlayerChip",
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_teams.js"
+    ],
+    "css": [
+      "_app/immutable/assets/PlayerChip.DOvqcCyH.css"
+    ]
+  },
+  "_PlayingCard.BXj2dsEs.css": {
+    "file": "_app/immutable/assets/PlayingCard.BXj2dsEs.css",
+    "src": "_PlayingCard.BXj2dsEs.css"
+  },
+  "_PlayingCard.js": {
+    "file": "chunks/PlayingCard.js",
+    "name": "PlayingCard",
+    "imports": [
+      "_server2.js"
+    ],
+    "css": [
+      "_app/immutable/assets/PlayingCard.BXj2dsEs.css"
+    ]
+  },
+  "_RatingBadge.js": {
+    "file": "chunks/RatingBadge.js",
+    "name": "RatingBadge",
+    "imports": [
+      "_server2.js",
+      "_catalog.js"
+    ]
+  },
+  "_Scoreboard.js": {
+    "file": "chunks/Scoreboard.js",
+    "name": "Scoreboard",
+    "imports": [
+      "_server2.js",
+      "_PlayerChip.js",
+      "_Num.js",
+      "_TeamTotals.js",
+      "_state.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Scoreboard.wybrcx9h.css"
+    ]
+  },
+  "_Scoreboard.wybrcx9h.css": {
+    "file": "_app/immutable/assets/Scoreboard.wybrcx9h.css",
+    "src": "_Scoreboard.wybrcx9h.css"
+  },
+  "_Submit.Z2AVLHbY.css": {
+    "file": "_app/immutable/assets/Submit.Z2AVLHbY.css",
+    "src": "_Submit.Z2AVLHbY.css"
+  },
+  "_Submit.js": {
+    "file": "chunks/Submit.js",
+    "name": "Submit",
+    "imports": [
+      "_server2.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Submit.Z2AVLHbY.css"
+    ]
+  },
+  "_TeamTotals.D91oL5Xl.css": {
+    "file": "_app/immutable/assets/TeamTotals.D91oL5Xl.css",
+    "src": "_TeamTotals.D91oL5Xl.css"
+  },
+  "_TeamTotals.js": {
+    "file": "chunks/TeamTotals.js",
+    "name": "TeamTotals",
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_teams.js",
+      "_Num.js"
+    ],
+    "css": [
+      "_app/immutable/assets/TeamTotals.D91oL5Xl.css"
+    ]
+  },
+  "_Waiting.DEW1ckyc.css": {
+    "file": "_app/immutable/assets/Waiting.DEW1ckyc.css",
+    "src": "_Waiting.DEW1ckyc.css"
+  },
+  "_Waiting.js": {
+    "file": "chunks/Waiting.js",
+    "name": "Waiting",
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Waiting.DEW1ckyc.css"
+    ]
+  },
+  "_access.js": {
+    "file": "chunks/access.js",
+    "name": "access"
+  },
+  "_adapter-node-env.js": {
+    "file": "adapter-node-env.js",
+    "name": "env"
+  },
+  "_adapter-node-handler.js": {
+    "file": "adapter-node-handler.js",
+    "name": "handler",
+    "imports": [
+      "_shared.js",
+      "_functions.js",
+      "_adapter-node-env.js"
+    ]
+  },
+  "_ai.js": {
+    "file": "chunks/ai.js",
+    "name": "ai",
+    "imports": [
+      "_auth.js"
+    ]
+  },
+  "_api.js": {
+    "file": "chunks/api.js",
+    "name": "api",
+    "imports": [
+      "_base.js"
+    ]
+  },
+  "_auth.js": {
+    "file": "chunks/auth.js",
+    "name": "auth"
+  },
+  "_base.js": {
+    "file": "chunks/base.js",
+    "name": "base"
+  },
+  "_catalog.js": {
+    "file": "chunks/catalog.js",
+    "name": "catalog"
+  },
+  "_classPrivateFieldGet2.js": {
+    "file": "chunks/classPrivateFieldGet2.js",
+    "name": "classPrivateFieldGet2"
+  },
+  "_config.js": {
+    "file": "chunks/config.js",
+    "name": "config"
+  },
+  "_content.js": {
+    "file": "chunks/content.js",
+    "name": "content",
+    "imports": [
+      "_exports.js"
+    ]
+  },
+  "_exports.js": {
+    "file": "chunks/exports.js",
+    "name": "exports",
+    "imports": [
+      "_shared.js",
+      "_server-errors.js"
+    ]
+  },
+  "_families.js": {
+    "file": "chunks/families.js",
+    "name": "families"
+  },
+  "_functions.js": {
+    "file": "chunks/functions.js",
+    "name": "functions",
+    "imports": [
+      "_server-errors.js"
+    ]
+  },
+  "_fx.js": {
+    "file": "chunks/fx.js",
+    "name": "fx"
+  },
+  "_guests.js": {
+    "file": "chunks/guests.js",
+    "name": "guests",
+    "imports": [
+      "_base.js",
+      "_auth.js"
+    ]
+  },
+  "_http.js": {
+    "file": "chunks/http.js",
+    "name": "http",
+    "imports": [
+      "_base.js",
+      "_exports.js",
+      "_auth.js"
+    ]
+  },
+  "_index-server.js": {
+    "file": "chunks/index-server.js",
+    "name": "index-server",
+    "imports": [
+      "_server2.js"
+    ]
+  },
+  "_internal.js": {
+    "file": "chunks/internal.js",
+    "name": "internal",
+    "imports": [
+      "_exports.js",
+      "_shared.js",
+      "_server-errors.js",
+      "_functions.js",
+      "_classPrivateFieldGet2.js"
+    ],
+    "dynamicImports": [
+      "src/hooks.server.js"
+    ]
+  },
+  "_load.js": {
+    "file": "chunks/load.js",
+    "name": "load",
+    "imports": [
+      "_base.js",
+      "_server2.js",
+      "_navigation.js"
+    ]
+  },
+  "_mcp.js": {
+    "file": "chunks/mcp.js",
+    "name": "mcp",
+    "imports": [
+      "_auth.js",
+      "_catalog.js",
+      "_teams.js",
+      "_realtime.js",
+      "_questionbank.js"
+    ]
+  },
+  "_navigation.js": {
+    "file": "chunks/navigation.js",
+    "name": "navigation",
+    "imports": [
+      "_functions.js"
+    ]
+  },
+  "_prompts.js": {
+    "file": "chunks/prompts.js",
+    "name": "prompts"
+  },
+  "_questionbank.js": {
+    "file": "chunks/questionbank.js",
+    "name": "questionbank",
+    "imports": [
+      "_auth.js",
+      "_ai.js"
+    ]
+  },
+  "_realtime.js": {
+    "file": "chunks/realtime.js",
+    "name": "realtime",
+    "imports": [
+      "_auth.js",
+      "_questionbank.js",
+      "_ai.js",
+      "_catalog.js",
+      "_rules.js",
+      "_teams.js"
+    ]
+  },
+  "_room.svelte.js": {
+    "file": "chunks/room.svelte.js",
+    "name": "room.svelte",
+    "imports": [
+      "_server2.js",
+      "_base.js",
+      "_fx.js",
+      "_classPrivateFieldGet2.js"
+    ]
+  },
+  "_rules.js": {
+    "file": "chunks/rules.js",
+    "name": "rules"
+  },
+  "_server-errors.js": {
+    "file": "chunks/server-errors.js",
+    "name": "server-errors"
+  },
+  "_server.js": {
+    "file": "chunks/server.js",
+    "name": "server"
+  },
+  "_server2.js": {
+    "file": "chunks/server2.js",
+    "name": "server",
+    "imports": [
+      "_classPrivateFieldGet2.js"
+    ]
+  },
+  "_shared.js": {
+    "file": "chunks/shared.js",
+    "name": "shared"
+  },
+  "_state.js": {
+    "file": "chunks/state.js",
+    "name": "state",
+    "imports": [
+      "_server2.js",
+      "_index-server.js"
+    ]
+  },
+  "_teams.js": {
+    "file": "chunks/teams.js",
+    "name": "teams"
+  },
+  "node_modules/@sveltejs/adapter-node/src/env.js": {
+    "file": "adapter-env.js",
+    "name": "adapter-env",
+    "src": "node_modules/@sveltejs/adapter-node/src/env.js",
+    "isEntry": true,
+    "imports": [
+      "_adapter-node-env.js"
+    ]
+  },
+  "node_modules/@sveltejs/adapter-node/src/handler.js": {
+    "file": "handler.js",
+    "name": "handler",
+    "src": "node_modules/@sveltejs/adapter-node/src/handler.js",
+    "isEntry": true,
+    "imports": [
+      "_adapter-node-handler.js"
+    ]
+  },
+  "node_modules/@sveltejs/adapter-node/src/index.js": {
+    "file": "adapter-index.js",
+    "name": "adapter-index",
+    "src": "node_modules/@sveltejs/adapter-node/src/index.js",
+    "isEntry": true,
+    "imports": [
+      "_adapter-node-handler.js",
+      "_adapter-node-env.js"
+    ]
+  },
+  "node_modules/@sveltejs/kit/src/runtime/app/server/remote/index.js": {
+    "file": "remote-entry.js",
+    "name": "remote-entry",
+    "src": "node_modules/@sveltejs/kit/src/runtime/app/server/remote/index.js",
+    "isEntry": true,
+    "imports": [
+      "_exports.js",
+      "_internal.js",
+      "_server-errors.js",
+      "_shared.js",
+      "_functions.js",
+      "_server.js",
+      "_classPrivateFieldGet2.js"
+    ]
+  },
+  "node_modules/@sveltejs/kit/src/runtime/components/error.svelte": {
+    "file": "entries/fallbacks/error.svelte.js",
+    "name": "entries/fallbacks/error.svelte",
+    "src": "node_modules/@sveltejs/kit/src/runtime/components/error.svelte",
+    "isEntry": true,
+    "imports": [
+      "_server2.js",
+      "_state.js"
+    ]
+  },
+  "node_modules/@sveltejs/kit/src/runtime/server/index.js": {
+    "file": "index.js",
+    "name": "index",
+    "src": "node_modules/@sveltejs/kit/src/runtime/server/index.js",
+    "isEntry": true,
+    "imports": [
+      "_server.js",
+      "_exports.js",
+      "_internal.js",
+      "_classPrivateFieldGet2.js"
+    ],
+    "dynamicImports": [
+      "node_modules/@sveltejs/kit/src/runtime/server/instance.js"
+    ]
+  },
+  "node_modules/@sveltejs/kit/src/runtime/server/instance.js": {
+    "file": "chunks/instance.js",
+    "name": "instance",
+    "src": "node_modules/@sveltejs/kit/src/runtime/server/instance.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_functions.js",
+      "_exports.js",
+      "_shared.js",
+      "_internal.js",
+      "_server-errors.js",
+      "_classPrivateFieldGet2.js",
+      "_server2.js",
+      "_config.js",
+      "_navigation.js"
+    ]
+  },
+  "src/hooks.server.js": {
+    "file": "entries/hooks.server.js",
+    "name": "entries/hooks.server",
+    "src": "src/hooks.server.js",
+    "isEntry": true,
+    "imports": [
+      "_auth.js",
+      "_http.js",
+      "_guests.js"
+    ]
+  },
+  "src/lib/games/ui/Auction.svelte": {
+    "file": "chunks/Auction.js",
+    "name": "Auction",
+    "src": "src/lib/games/ui/Auction.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_Countdown.js",
+      "_Scoreboard.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Auction.D1K7I6Mf.css"
+    ]
+  },
+  "src/lib/games/ui/Bingo.svelte": {
+    "file": "chunks/Bingo.js",
+    "name": "Bingo",
+    "src": "src/lib/games/ui/Bingo.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Bingo.Cx6BWtcg.css"
+    ]
+  },
+  "src/lib/games/ui/Cards.svelte": {
+    "file": "chunks/Cards.js",
+    "name": "Cards",
+    "src": "src/lib/games/ui/Cards.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_PlayingCard.js",
+      "_Scoreboard.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Cards.XMclnT80.css"
+    ]
+  },
+  "src/lib/games/ui/Categories.svelte": {
+    "file": "chunks/Categories.js",
+    "name": "Categories",
+    "src": "src/lib/games/ui/Categories.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_Countdown.js",
+      "_Scoreboard.js",
+      "_Waiting.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Categories.DjjlL_bt.css"
+    ]
+  },
+  "src/lib/games/ui/Checkers.svelte": {
+    "file": "chunks/Checkers.js",
+    "name": "Checkers",
+    "src": "src/lib/games/ui/Checkers.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_Duel.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Checkers.De9QROAo.css"
+    ]
+  },
+  "src/lib/games/ui/Chess.svelte": {
+    "file": "chunks/Chess.js",
+    "name": "Chess",
+    "src": "src/lib/games/ui/Chess.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_Duel.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Chess.CY5O4pIb.css"
+    ]
+  },
+  "src/lib/games/ui/ClueGrid.svelte": {
+    "file": "chunks/ClueGrid.js",
+    "name": "ClueGrid",
+    "src": "src/lib/games/ui/ClueGrid.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/ClueGrid.DEQ9WfW4.css"
+    ]
+  },
+  "src/lib/games/ui/Connect4.svelte": {
+    "file": "chunks/Connect4.js",
+    "name": "Connect4",
+    "src": "src/lib/games/ui/Connect4.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_Duel.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Connect4.DqJytrr9.css"
+    ]
+  },
+  "src/lib/games/ui/DatePlan.svelte": {
+    "file": "chunks/DatePlan.js",
+    "name": "DatePlan",
+    "src": "src/lib/games/ui/DatePlan.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/DatePlan.DNAMnfrn.css"
+    ]
+  },
+  "src/lib/games/ui/Debate.svelte": {
+    "file": "chunks/Debate.js",
+    "name": "Debate",
+    "src": "src/lib/games/ui/Debate.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_Countdown.js",
+      "_Scoreboard.js",
+      "_Waiting.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Debate.w7siqxJL.css"
+    ]
+  },
+  "src/lib/games/ui/Deck.svelte": {
+    "file": "chunks/Deck.js",
+    "name": "Deck",
+    "src": "src/lib/games/ui/Deck.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_Countdown.js",
+      "_Scoreboard.js",
+      "_Waiting.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Deck.dBrTHWtL.css"
+    ]
+  },
+  "src/lib/games/ui/Describe.svelte": {
+    "file": "chunks/Describe.js",
+    "name": "Describe",
+    "src": "src/lib/games/ui/Describe.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_Countdown.js",
+      "_Scoreboard.js",
+      "_Submit.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Describe.DhzNA1IE.css"
+    ]
+  },
+  "src/lib/games/ui/Dice.svelte": {
+    "file": "chunks/Dice.js",
+    "name": "Dice",
+    "src": "src/lib/games/ui/Dice.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_Die.js",
+      "_Countdown.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Dice.B5YwWmvZ.css"
+    ]
+  },
+  "src/lib/games/ui/Dots.svelte": {
+    "file": "chunks/Dots.js",
+    "name": "Dots",
+    "src": "src/lib/games/ui/Dots.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_Scoreboard.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Dots.sVZ_MCEH.css"
+    ]
+  },
+  "src/lib/games/ui/Draw.svelte": {
+    "file": "chunks/Draw.js",
+    "name": "Draw",
+    "src": "src/lib/games/ui/Draw.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_Countdown.js",
+      "_Scoreboard.js",
+      "_Submit.js",
+      "_DrawCanvas.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Draw.5jDR4zmE.css"
+    ]
+  },
+  "src/lib/games/ui/Escape.svelte": {
+    "file": "chunks/Escape.js",
+    "name": "Escape",
+    "src": "src/lib/games/ui/Escape.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_Countdown.js",
+      "_Submit.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Escape.3pdm9Cmh.css"
+    ]
+  },
+  "src/lib/games/ui/Fantasy.svelte": {
+    "file": "chunks/Fantasy.js",
+    "name": "Fantasy",
+    "src": "src/lib/games/ui/Fantasy.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_Waiting.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Fantasy.DK2Svb5L.css"
+    ]
+  },
+  "src/lib/games/ui/HotTakes.svelte": {
+    "file": "chunks/HotTakes.js",
+    "name": "HotTakes",
+    "src": "src/lib/games/ui/HotTakes.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_Countdown.js",
+      "_Scoreboard.js",
+      "_Waiting.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/HotTakes.DrJ3Im_b.css"
+    ]
+  },
+  "src/lib/games/ui/HowWell.svelte": {
+    "file": "chunks/HowWell.js",
+    "name": "HowWell",
+    "src": "src/lib/games/ui/HowWell.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_Countdown.js",
+      "_Scoreboard.js",
+      "_Waiting.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/HowWell.D7kLxukP.css"
+    ]
+  },
+  "src/lib/games/ui/Imposter.svelte": {
+    "file": "chunks/Imposter.js",
+    "name": "Imposter",
+    "src": "src/lib/games/ui/Imposter.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_Countdown.js",
+      "_Waiting.js",
+      "_Scoreboard.js",
+      "_Submit.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Imposter.BE208WRE.css"
+    ]
+  },
+  "src/lib/games/ui/Ludo.svelte": {
+    "file": "chunks/Ludo.js",
+    "name": "Ludo",
+    "src": "src/lib/games/ui/Ludo.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_Die.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Ludo.WEaROrI1.css"
+    ]
+  },
+  "src/lib/games/ui/Match.svelte": {
+    "file": "chunks/Match.js",
+    "name": "Match",
+    "src": "src/lib/games/ui/Match.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_Waiting.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Match.BpVZ4S0A.css"
+    ]
+  },
+  "src/lib/games/ui/Memory.svelte": {
+    "file": "chunks/Memory.js",
+    "name": "Memory",
+    "src": "src/lib/games/ui/Memory.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_Scoreboard.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Memory.B1LnJFdR.css"
+    ]
+  },
+  "src/lib/games/ui/Ocho.svelte": {
+    "file": "chunks/Ocho.js",
+    "name": "Ocho",
+    "src": "src/lib/games/ui/Ocho.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Ocho.BP7wEVBs.css"
+    ]
+  },
+  "src/lib/games/ui/Paranoia.svelte": {
+    "file": "chunks/Paranoia.js",
+    "name": "Paranoia",
+    "src": "src/lib/games/ui/Paranoia.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_Scoreboard.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Paranoia.3R7tXA-n.css"
+    ]
+  },
+  "src/lib/games/ui/Pathboard.svelte": {
+    "file": "chunks/Pathboard.js",
+    "name": "Pathboard",
+    "src": "src/lib/games/ui/Pathboard.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_Die.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Pathboard.Wrhblibz.css"
+    ]
+  },
+  "src/lib/games/ui/Pong.svelte": {
+    "file": "chunks/Pong.js",
+    "name": "Pong",
+    "src": "src/lib/games/ui/Pong.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Pong.C5AB_JCS.css"
+    ]
+  },
+  "src/lib/games/ui/Pyramid.svelte": {
+    "file": "chunks/Pyramid.js",
+    "name": "Pyramid",
+    "src": "src/lib/games/ui/Pyramid.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_PlayingCard.js",
+      "_Countdown.js",
+      "_Scoreboard.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Pyramid.DNmTHOQd.css"
+    ]
+  },
+  "src/lib/games/ui/Quests.svelte": {
+    "file": "chunks/Quests.js",
+    "name": "Quests",
+    "src": "src/lib/games/ui/Quests.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_Err.js"
+    ]
+  },
+  "src/lib/games/ui/Quiz.svelte": {
+    "file": "chunks/Quiz.js",
+    "name": "Quiz",
+    "src": "src/lib/games/ui/Quiz.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_Countdown.js",
+      "_Scoreboard.js",
+      "_Waiting.js",
+      "_Submit.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Quiz.33JQba_E.css"
+    ]
+  },
+  "src/lib/games/ui/Reaction.svelte": {
+    "file": "chunks/Reaction.js",
+    "name": "Reaction",
+    "src": "src/lib/games/ui/Reaction.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_Scoreboard.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Reaction.B3nN5WTy.css"
+    ]
+  },
+  "src/lib/games/ui/Royal.svelte": {
+    "file": "chunks/Royal.js",
+    "name": "Royal",
+    "src": "src/lib/games/ui/Royal.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_PlayingCard.js",
+      "_Scoreboard.js",
+      "_Submit.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Royal.OGEeEuME.css"
+    ]
+  },
+  "src/lib/games/ui/SelfQuiz.svelte": {
+    "file": "chunks/SelfQuiz.js",
+    "name": "SelfQuiz",
+    "src": "src/lib/games/ui/SelfQuiz.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_Countdown.js",
+      "_Scoreboard.js",
+      "_Waiting.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/SelfQuiz.BjnO8hkT.css"
+    ]
+  },
+  "src/lib/games/ui/Spectrum.svelte": {
+    "file": "chunks/Spectrum.js",
+    "name": "Spectrum",
+    "src": "src/lib/games/ui/Spectrum.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_Countdown.js",
+      "_Scoreboard.js",
+      "_Waiting.js",
+      "_Submit.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Spectrum.BjmckzIn.css"
+    ]
+  },
+  "src/lib/games/ui/Spy.svelte": {
+    "file": "chunks/Spy.js",
+    "name": "Spy",
+    "src": "src/lib/games/ui/Spy.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_Countdown.js",
+      "_Waiting.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Spy.Bm9352pq.css"
+    ]
+  },
+  "src/lib/games/ui/StoryChain.svelte": {
+    "file": "chunks/StoryChain.js",
+    "name": "StoryChain",
+    "src": "src/lib/games/ui/StoryChain.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_Countdown.js",
+      "_Submit.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/StoryChain.CnVRopX8.css"
+    ]
+  },
+  "src/lib/games/ui/SubmitVote.svelte": {
+    "file": "chunks/SubmitVote.js",
+    "name": "SubmitVote",
+    "src": "src/lib/games/ui/SubmitVote.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_Countdown.js",
+      "_Scoreboard.js",
+      "_Waiting.js",
+      "_Submit.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/SubmitVote.DopwT-lS.css"
+    ]
+  },
+  "src/lib/games/ui/Survey.svelte": {
+    "file": "chunks/Survey.js",
+    "name": "Survey",
+    "src": "src/lib/games/ui/Survey.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_Countdown.js",
+      "_Scoreboard.js",
+      "_Submit.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Survey.BiFqx6WH.css"
+    ]
+  },
+  "src/lib/games/ui/Telephone.svelte": {
+    "file": "chunks/Telephone.js",
+    "name": "Telephone",
+    "src": "src/lib/games/ui/Telephone.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_Countdown.js",
+      "_Waiting.js",
+      "_Submit.js",
+      "_DrawCanvas.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Telephone.CvN4ZHGB.css"
+    ]
+  },
+  "src/lib/games/ui/TicTacToe.svelte": {
+    "file": "chunks/TicTacToe.js",
+    "name": "TicTacToe",
+    "src": "src/lib/games/ui/TicTacToe.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_Duel.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/TicTacToe.CCTdxBq6.css"
+    ]
+  },
+  "src/lib/games/ui/TwoTruths.svelte": {
+    "file": "chunks/TwoTruths.js",
+    "name": "TwoTruths",
+    "src": "src/lib/games/ui/TwoTruths.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_Countdown.js",
+      "_Scoreboard.js",
+      "_Waiting.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/TwoTruths.COL6pVrD.css"
+    ]
+  },
+  "src/lib/games/ui/Typing.svelte": {
+    "file": "chunks/Typing.js",
+    "name": "Typing",
+    "src": "src/lib/games/ui/Typing.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_Countdown.js",
+      "_Scoreboard.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Typing.B-IKOb3S.css"
+    ]
+  },
+  "src/lib/games/ui/Undercover.svelte": {
+    "file": "chunks/Undercover.js",
+    "name": "Undercover",
+    "src": "src/lib/games/ui/Undercover.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_Countdown.js",
+      "_Waiting.js",
+      "_Submit.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Undercover.B4fqkMpx.css"
+    ]
+  },
+  "src/lib/games/ui/Werewolf.svelte": {
+    "file": "chunks/Werewolf.js",
+    "name": "Werewolf",
+    "src": "src/lib/games/ui/Werewolf.svelte",
+    "isDynamicEntry": true,
+    "imports": [
+      "_server2.js",
+      "_room.svelte.js",
+      "_PlayerChip.js",
+      "_Countdown.js",
+      "_Waiting.js",
+      "_HostBar.js",
+      "_Err.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Werewolf.B-B0M1yk.css"
+    ]
+  },
+  "src/routes/+layout.server.js": {
+    "file": "entries/pages/_layout.server.js",
+    "name": "entries/pages/_layout.server",
+    "src": "src/routes/+layout.server.js",
+    "isEntry": true,
+    "imports": [
+      "_ai.js",
+      "_auth.js"
+    ]
+  },
+  "src/routes/+layout.svelte": {
+    "file": "entries/pages/_layout.svelte.js",
+    "name": "entries/pages/_layout.svelte",
+    "src": "src/routes/+layout.svelte",
+    "isEntry": true,
+    "imports": [
+      "_server2.js",
+      "_base.js",
+      "_state.js",
+      "_navigation.js",
+      "_index-server.js",
+      "_room.svelte.js",
+      "_fx.js"
+    ],
+    "css": [
+      "_app/immutable/assets/_layout.BTZDmATB.css"
+    ]
+  },
+  "src/routes/+page.svelte": {
+    "file": "entries/pages/_page.svelte.js",
+    "name": "entries/pages/_page.svelte",
+    "src": "src/routes/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_server2.js",
+      "_base.js",
+      "_OpenRooms.js",
+      "_navigation.js",
+      "_index-server.js",
+      "_catalog.js",
+      "_RatingBadge.js",
+      "_access.js",
+      "_CodeInput.js",
+      "_api.js",
+      "_families.js",
+      "_fx.js"
+    ],
+    "css": [
+      "_app/immutable/assets/_page.DyO1dBM6.css"
+    ]
+  },
+  "src/routes/admin/+page.svelte": {
+    "file": "entries/pages/admin/_page.svelte.js",
+    "name": "entries/pages/admin/_page.svelte",
+    "src": "src/routes/admin/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_server2.js",
+      "_base.js",
+      "_index-server.js",
+      "_state.js",
+      "_navigation.js",
+      "_api.js"
+    ],
+    "css": [
+      "_app/immutable/assets/_page.4N-lF6Rz.css"
+    ]
+  },
+  "src/routes/api/admin/questions/+server.js": {
+    "file": "entries/endpoints/api/admin/questions/_server.js",
+    "name": "entries/endpoints/api/admin/questions/_server",
+    "src": "src/routes/api/admin/questions/+server.js",
+    "isEntry": true,
+    "imports": [
+      "_exports.js",
+      "_http.js",
+      "_questionbank.js",
+      "_ai.js"
+    ]
+  },
+  "src/routes/api/admin/settings/+server.js": {
+    "file": "entries/endpoints/api/admin/settings/_server.js",
+    "name": "entries/endpoints/api/admin/settings/_server",
+    "src": "src/routes/api/admin/settings/+server.js",
+    "isEntry": true,
+    "imports": [
+      "_exports.js",
+      "_http.js",
+      "_auth.js",
+      "_ai.js",
+      "_realtime.js",
+      "_mcp.js"
+    ]
+  },
+  "src/routes/api/admin/users/+server.js": {
+    "file": "entries/endpoints/api/admin/users/_server.js",
+    "name": "entries/endpoints/api/admin/users/_server",
+    "src": "src/routes/api/admin/users/+server.js",
+    "isEntry": true,
+    "imports": [
+      "_exports.js",
+      "_http.js",
+      "_auth.js"
+    ]
+  },
+  "src/routes/api/ai/chat/+server.js": {
+    "file": "entries/endpoints/api/ai/chat/_server.js",
+    "name": "entries/endpoints/api/ai/chat/_server",
+    "src": "src/routes/api/ai/chat/+server.js",
+    "isEntry": true,
+    "imports": [
+      "_exports.js",
+      "_http.js",
+      "_ai.js",
+      "_prompts.js",
+      "_auth.js"
+    ]
+  },
+  "src/routes/api/ai/generate/+server.js": {
+    "file": "entries/endpoints/api/ai/generate/_server.js",
+    "name": "entries/endpoints/api/ai/generate/_server",
+    "src": "src/routes/api/ai/generate/+server.js",
+    "isEntry": true,
+    "imports": [
+      "_exports.js",
+      "_http.js",
+      "_ai.js",
+      "_prompts.js",
+      "_auth.js"
+    ]
+  },
+  "src/routes/api/ai/status/+server.js": {
+    "file": "entries/endpoints/api/ai/status/_server.js",
+    "name": "entries/endpoints/api/ai/status/_server",
+    "src": "src/routes/api/ai/status/+server.js",
+    "isEntry": true,
+    "imports": [
+      "_exports.js",
+      "_http.js",
+      "_ai.js"
+    ]
+  },
+  "src/routes/api/auth/login/+server.js": {
+    "file": "entries/endpoints/api/auth/login/_server.js",
+    "name": "entries/endpoints/api/auth/login/_server",
+    "src": "src/routes/api/auth/login/+server.js",
+    "isEntry": true,
+    "imports": [
+      "_exports.js",
+      "_http.js",
+      "_auth.js"
+    ]
+  },
+  "src/routes/api/auth/logout/+server.js": {
+    "file": "entries/endpoints/api/auth/logout/_server.js",
+    "name": "entries/endpoints/api/auth/logout/_server",
+    "src": "src/routes/api/auth/logout/+server.js",
+    "isEntry": true,
+    "imports": [
+      "_exports.js",
+      "_base.js",
+      "_http.js",
+      "_auth.js"
+    ]
+  },
+  "src/routes/api/auth/register/+server.js": {
+    "file": "entries/endpoints/api/auth/register/_server.js",
+    "name": "entries/endpoints/api/auth/register/_server",
+    "src": "src/routes/api/auth/register/+server.js",
+    "isEntry": true,
+    "imports": [
+      "_exports.js",
+      "_http.js",
+      "_auth.js"
+    ]
+  },
+  "src/routes/api/content/+server.js": {
+    "file": "entries/endpoints/api/content/_server.js",
+    "name": "entries/endpoints/api/content/_server",
+    "src": "src/routes/api/content/+server.js",
+    "isEntry": true,
+    "imports": [
+      "_exports.js",
+      "_http.js",
+      "_auth.js",
+      "_content.js"
+    ]
+  },
+  "src/routes/api/content/[id]/+server.js": {
+    "file": "entries/endpoints/api/content/_id_/_server.js",
+    "name": "entries/endpoints/api/content/_id_/_server",
+    "src": "src/routes/api/content/[id]/+server.js",
+    "isEntry": true,
+    "imports": [
+      "_exports.js",
+      "_http.js",
+      "_auth.js",
+      "_content.js"
+    ]
+  },
+  "src/routes/api/data/[key]/+server.js": {
+    "file": "entries/endpoints/api/data/_key_/_server.js",
+    "name": "entries/endpoints/api/data/_key_/_server",
+    "src": "src/routes/api/data/[key]/+server.js",
+    "isEntry": true,
+    "imports": [
+      "_exports.js",
+      "_http.js",
+      "_auth.js"
+    ]
+  },
+  "src/routes/api/guest/+server.js": {
+    "file": "entries/endpoints/api/guest/_server.js",
+    "name": "entries/endpoints/api/guest/_server",
+    "src": "src/routes/api/guest/+server.js",
+    "isEntry": true,
+    "imports": [
+      "_exports.js",
+      "_http.js",
+      "_guests.js"
+    ]
+  },
+  "src/routes/api/pin/+server.js": {
+    "file": "entries/endpoints/api/pin/_server.js",
+    "name": "entries/endpoints/api/pin/_server",
+    "src": "src/routes/api/pin/+server.js",
+    "isEntry": true,
+    "imports": [
+      "_exports.js",
+      "_http.js",
+      "_auth.js"
+    ]
+  },
+  "src/routes/api/profile/+server.js": {
+    "file": "entries/endpoints/api/profile/_server.js",
+    "name": "entries/endpoints/api/profile/_server",
+    "src": "src/routes/api/profile/+server.js",
+    "isEntry": true,
+    "imports": [
+      "_exports.js",
+      "_http.js",
+      "_auth.js"
+    ]
+  },
+  "src/routes/api/rooms/+server.js": {
+    "file": "entries/endpoints/api/rooms/_server.js",
+    "name": "entries/endpoints/api/rooms/_server",
+    "src": "src/routes/api/rooms/+server.js",
+    "isEntry": true,
+    "imports": [
+      "_exports.js",
+      "_realtime.js"
+    ]
+  },
+  "src/routes/api/rooms/[code]/+server.js": {
+    "file": "entries/endpoints/api/rooms/_code_/_server.js",
+    "name": "entries/endpoints/api/rooms/_code_/_server",
+    "src": "src/routes/api/rooms/[code]/+server.js",
+    "isEntry": true,
+    "imports": [
+      "_exports.js",
+      "_http.js",
+      "_realtime.js",
+      "_auth.js"
+    ]
+  },
+  "src/routes/api/stats/+server.js": {
+    "file": "entries/endpoints/api/stats/_server.js",
+    "name": "entries/endpoints/api/stats/_server",
+    "src": "src/routes/api/stats/+server.js",
+    "isEntry": true,
+    "imports": [
+      "_exports.js",
+      "_http.js",
+      "_auth.js",
+      "_catalog.js"
+    ]
+  },
+  "src/routes/api/users/+server.js": {
+    "file": "entries/endpoints/api/users/_server.js",
+    "name": "entries/endpoints/api/users/_server",
+    "src": "src/routes/api/users/+server.js",
+    "isEntry": true,
+    "imports": [
+      "_exports.js",
+      "_http.js",
+      "_auth.js"
+    ]
+  },
+  "src/routes/create/+page.svelte": {
+    "file": "entries/pages/create/_page.svelte.js",
+    "name": "entries/pages/create/_page.svelte",
+    "src": "src/routes/create/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_server2.js",
+      "_base.js",
+      "_index-server.js",
+      "_catalog.js"
+    ],
+    "css": [
+      "_app/immutable/assets/_page.BIv7ET-C.css"
+    ]
+  },
+  "src/routes/create/ai/+page.svelte": {
+    "file": "entries/pages/create/ai/_page.svelte.js",
+    "name": "entries/pages/create/ai/_page.svelte",
+    "src": "src/routes/create/ai/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_server2.js",
+      "_navigation.js"
+    ],
+    "css": [
+      "_app/immutable/assets/_page.BxtdO3nf.css"
+    ]
+  },
+  "src/routes/create/deck/+page.svelte": {
+    "file": "entries/pages/create/deck/_page.svelte.js",
+    "name": "entries/pages/create/deck/_page.svelte",
+    "src": "src/routes/create/deck/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_server2.js",
+      "_base.js",
+      "_index-server.js",
+      "_state.js",
+      "_load.js"
+    ]
+  },
+  "src/routes/create/quiz/+page.svelte": {
+    "file": "entries/pages/create/quiz/_page.svelte.js",
+    "name": "entries/pages/create/quiz/_page.svelte",
+    "src": "src/routes/create/quiz/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_server2.js",
+      "_base.js",
+      "_index-server.js",
+      "_state.js",
+      "_load.js"
+    ]
+  },
+  "src/routes/create/rules/+page.svelte": {
+    "file": "entries/pages/create/rules/_page.svelte.js",
+    "name": "entries/pages/create/rules/_page.svelte",
+    "src": "src/routes/create/rules/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_server2.js",
+      "_index-server.js",
+      "_state.js",
+      "_load.js",
+      "_rules.js"
+    ],
+    "css": [
+      "_app/immutable/assets/_page.8J648OKB.css"
+    ]
+  },
+  "src/routes/create/story/+page.svelte": {
+    "file": "entries/pages/create/story/_page.svelte.js",
+    "name": "entries/pages/create/story/_page.svelte",
+    "src": "src/routes/create/story/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_server2.js",
+      "_base.js",
+      "_index-server.js",
+      "_state.js",
+      "_load.js"
+    ],
+    "css": [
+      "_app/immutable/assets/_page.CVQrcgS7.css"
+    ]
+  },
+  "src/routes/join/+page.svelte": {
+    "file": "entries/pages/join/_page.svelte.js",
+    "name": "entries/pages/join/_page.svelte",
+    "src": "src/routes/join/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_server2.js",
+      "_base.js",
+      "_OpenRooms.js",
+      "_navigation.js",
+      "_state.js",
+      "_CodeInput.js"
+    ]
+  },
+  "src/routes/leaderboard/+page.svelte": {
+    "file": "entries/pages/leaderboard/_page.svelte.js",
+    "name": "entries/pages/leaderboard/_page.svelte",
+    "src": "src/routes/leaderboard/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_server2.js",
+      "_base.js",
+      "_index-server.js",
+      "_catalog.js",
+      "_access.js"
+    ]
+  },
+  "src/routes/login/+page.svelte": {
+    "file": "entries/pages/login/_page.svelte.js",
+    "name": "entries/pages/login/_page.svelte",
+    "src": "src/routes/login/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_server2.js",
+      "_base.js",
+      "_navigation.js",
+      "_state.js",
+      "_room.svelte.js"
+    ]
+  },
+  "src/routes/mcp/+server.js": {
+    "file": "entries/endpoints/mcp/_server.js",
+    "name": "entries/endpoints/mcp/_server",
+    "src": "src/routes/mcp/+server.js",
+    "isEntry": true,
+    "imports": [
+      "_base.js",
+      "_mcp.js",
+      "_auth.js"
+    ]
+  },
+  "src/routes/play/[id]/+page.js": {
+    "file": "entries/pages/play/_id_/_page.js",
+    "name": "entries/pages/play/_id_/_page",
+    "src": "src/routes/play/[id]/+page.js",
+    "isEntry": true,
+    "imports": [
+      "_exports.js",
+      "_catalog.js"
+    ]
+  },
+  "src/routes/play/[id]/+page.svelte": {
+    "file": "entries/pages/play/_id_/_page.svelte.js",
+    "name": "entries/pages/play/_id_/_page.svelte",
+    "src": "src/routes/play/[id]/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_server2.js",
+      "_base.js",
+      "_navigation.js",
+      "_catalog.js",
+      "_access.js",
+      "_families.js",
+      "_RatingBadge.js",
+      "_teams.js",
+      "_OptionsForm.js",
+      "_room.svelte.js",
+      "_GameIntro.js"
+    ],
+    "css": [
+      "_app/immutable/assets/_page.CQqOV_CN.css"
+    ]
+  },
+  "src/routes/profile/+page.svelte": {
+    "file": "entries/pages/profile/_page.svelte.js",
+    "name": "entries/pages/profile/_page.svelte",
+    "src": "src/routes/profile/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_server2.js",
+      "_base.js",
+      "_index-server.js",
+      "_navigation.js",
+      "_room.svelte.js",
+      "_AvatarPicker.js"
+    ],
+    "css": [
+      "_app/immutable/assets/_page.PUeBF7n5.css"
+    ]
+  },
+  "src/routes/r/[code]/+page.svelte": {
+    "file": "entries/pages/r/_code_/_page.svelte.js",
+    "name": "entries/pages/r/_code_/_page.svelte",
+    "src": "src/routes/r/[code]/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_server2.js",
+      "_base.js",
+      "_index-server.js",
+      "_navigation.js",
+      "_state.js",
+      "_room.svelte.js",
+      "_catalog.js",
+      "_access.js",
+      "_GameFx.js",
+      "_OptionsForm.js",
+      "_RatingBadge.js",
+      "_PlayerChip.js",
+      "_teams.js",
+      "_AvatarPicker.js",
+      "_GameIntro.js"
+    ],
+    "css": [
+      "_app/immutable/assets/_page.BJCbBEpt.css"
+    ]
+  },
+  "src/routes/r/[code]/tv/+page.svelte": {
+    "file": "entries/pages/r/_code_/tv/_page.svelte.js",
+    "name": "entries/pages/r/_code_/tv/_page.svelte",
+    "src": "src/routes/r/[code]/tv/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_server2.js",
+      "_index-server.js",
+      "_state.js",
+      "_room.svelte.js",
+      "_GameFx.js",
+      "_GameIntro.js",
+      "_catalog.js",
+      "_Num.js",
+      "_TeamTotals.js",
+      "_PlayerChip.js"
+    ],
+    "css": [
+      "_app/immutable/assets/_page.TCQzqjbI.css"
+    ]
+  },
+  "src/routes/register/+page.svelte": {
+    "file": "entries/pages/register/_page.svelte.js",
+    "name": "entries/pages/register/_page.svelte",
+    "src": "src/routes/register/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_server2.js",
+      "_base.js",
+      "_navigation.js",
+      "_state.js",
+      "_room.svelte.js",
+      "_AvatarPicker.js"
+    ]
+  },
+  "src/routes/tv/+page.svelte": {
+    "file": "entries/pages/tv/_page.svelte.js",
+    "name": "entries/pages/tv/_page.svelte",
+    "src": "src/routes/tv/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_server2.js",
+      "_base.js",
+      "_navigation.js",
+      "_CodeInput.js"
+    ]
+  }
+}
