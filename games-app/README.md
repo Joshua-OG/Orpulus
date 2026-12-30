@@ -20,6 +20,15 @@ Works on Node 20.19 or newer. The finished build is included in `build/`, so not
 
 Upload the zip made by `./make-panel-zip.sh`; it already includes the packages, so the panel's "Run NPM Install" button is not needed. If you use a plain copy of this folder instead, press that button before restarting.
 
+### Updating through GitHub
+
+Merging to `main` updates the app. The host pulls `main` into the website folder; within about two minutes `app.cjs` copies `games-app/` from there to `releases/` and restarts into it. Games in progress are saved and resumed. `update-status.txt` in the data folder says what happened. A version that cannot start is skipped and the uploaded one runs instead.
+
+- Commit `build/` with every source change: the host does not build.
+- A change to `package-lock.json` needs a new zip upload, because the host does not install packages.
+- `app.cjs` itself is not updated this way. Upload it by hand if it changes.
+- Set `SITE_DIR` if the website folder is not `public_html`.
+
 To change the source or the path, run `npm ci && npm run build` on a computer with Node 22.17 or newer and commit `build/` with the change. On Node 20 the database uses node-sqlite3-wasm; on newer versions it uses Node's own SQLite. The database file works with both.
 
 ## Option B: Docker on a server
