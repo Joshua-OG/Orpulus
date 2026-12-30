@@ -8,7 +8,7 @@
 	}
 </script>
 
-<svelte:head><title>TV · Orpulus Games</title></svelte:head>
+<svelte:head><title>TV · Games</title></svelte:head>
 <div class="narrow" style="padding-top:15vh">
 	<form class="panel pad-lg glow stack center" onsubmit={e => { e.preventDefault(); open(); }}>
 		<h1>Watch on TV</h1>

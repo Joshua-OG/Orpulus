@@ -11,7 +11,7 @@ function _page($$renderer, $$props) {
 		function $$render_inner($$renderer) {
 			head("177z3nv", $$renderer, ($$renderer) => {
 				$$renderer.title(($$renderer) => {
-					$$renderer.push(`<title>TV · Orpulus Games</title>`);
+					$$renderer.push(`<title>TV · Games</title>`);
 				});
 			});
 			$$renderer.push(`<div class="narrow" style="padding-top:15vh"><form class="panel pad-lg glow stack center"><h1>Watch on TV</h1> <p>Enter the four letters from your game lobby.</p> `);
