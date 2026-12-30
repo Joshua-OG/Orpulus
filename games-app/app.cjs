@@ -13,7 +13,9 @@ fs.mkdirSync(process.env.DATA_DIR, { recursive: true, mode: 0o700 });
 
 process.env.ADDRESS_HEADER = 'x-real-ip';
 process.env.PANEL_PROXY = '1';
-import('./server.js').catch((e) => {
+// The upload zip keeps the app and its packages in app/, because panels reserve ./node_modules.
+const server = fs.existsSync(path.join(__dirname, 'app/server.js')) ? './app/server.js' : './server.js';
+import(server).catch((e) => {
 	console.error(e);
 	process.exit(1);
 });

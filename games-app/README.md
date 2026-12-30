@@ -16,7 +16,9 @@ Works on Node 20.19 or newer. The finished build is included in `build/`, so not
 
 1. Create the app with this folder as the application root, `orpulus.com/games` as the URL, `Production` mode and `app.cjs` as the startup file. Do not use `server.js` here: panels cannot load it.
 2. Add one variable, `ADMIN_SETUP_CODE`: a long random value, at least 16 characters. `app.cjs` sets the rest. Data is kept in `orpulus-games-data` in the account's home folder; set `DATA_DIR` to use another private folder.
-3. Press the panel's "Run NPM Install" button, then restart the app. Run one process only.
+3. Restart the app. Run one process only.
+
+Upload the zip made by `./make-panel-zip.sh`; it already includes the packages, so the panel's "Run NPM Install" button is not needed. If you use a plain copy of this folder instead, press that button before restarting.
 
 To change the source or the path, run `npm ci && npm run build` on a computer with Node 22.17 or newer and commit `build/` with the change. On Node 20 the database uses node-sqlite3-wasm; on newer versions it uses Node's own SQLite. The database file works with both.
 
