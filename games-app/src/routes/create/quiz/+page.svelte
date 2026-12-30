@@ -31,7 +31,7 @@
 	const getData = () => ({ questions: questions.filter((q) => q.q.trim()).map((q) => ({ q: q.q, choices: q.choices.filter((c) => c.trim()), answer: q.answer })) });
 </script>
 
-<svelte:head><title>Quiz Builder · orpulus.com/games</title></svelte:head>
+<svelte:head><title>Quiz Builder · Games</title></svelte:head>
 
 <div class="container">
 	<h1>❓ Quiz Builder</h1>

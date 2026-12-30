@@ -59,7 +59,7 @@ function _page($$renderer, $$props) {
 		const when = (t) => t ? new Date(t).toLocaleString() : "never";
 		head("1jef3w8", $$renderer, ($$renderer) => {
 			$$renderer.title(($$renderer) => {
-				$$renderer.push(`<title>Admin · orpulus.com/games</title>`);
+				$$renderer.push(`<title>Admin · Games</title>`);
 			});
 		});
 		$$renderer.push(`<div class="container"><h1>🛠️ Admin</h1> `);

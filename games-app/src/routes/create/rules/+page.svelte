@@ -30,7 +30,7 @@
 	const getData = () => ({ set, rules });
 </script>
 
-<svelte:head><title>House Rules · orpulus.com/games</title></svelte:head>
+<svelte:head><title>House Rules · Games</title></svelte:head>
 
 <div class="container">
 	<h1>📏 House Rules Editor</h1>

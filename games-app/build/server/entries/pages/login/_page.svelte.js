@@ -12,7 +12,7 @@ function _page($$renderer, $$props) {
 		let busy = false;
 		head("1x05zx6", $$renderer, ($$renderer) => {
 			$$renderer.title(($$renderer) => {
-				$$renderer.push(`<title>Sign in · orpulus.com/games</title>`);
+				$$renderer.push(`<title>Sign in · Games</title>`);
 			});
 		});
 		$$renderer.push(`<div class="narrow"><form class="panel pad-lg glow stack"><h1>Welcome back 👋</h1> `);

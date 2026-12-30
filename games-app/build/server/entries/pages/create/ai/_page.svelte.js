@@ -25,7 +25,7 @@ function _page($$renderer, $$props) {
 		};
 		head("11mmddg", $$renderer, ($$renderer) => {
 			$$renderer.title(($$renderer) => {
-				$$renderer.push(`<title>AI Pack Generator · orpulus.com/games</title>`);
+				$$renderer.push(`<title>AI Pack Generator · Games</title>`);
 			});
 		});
 		$$renderer.push(`<div class="container narrow" style="max-width:820px"><h1>🤖 AI Pack Generator</h1> <p class="muted">Describe a theme and Claude drafts a deck or quiz. You review and edit everything before saving.</p> `);

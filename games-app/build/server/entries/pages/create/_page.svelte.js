@@ -30,7 +30,7 @@ function _page($$renderer, $$props) {
 		};
 		head("jztt4t", $$renderer, ($$renderer) => {
 			$$renderer.title(($$renderer) => {
-				$$renderer.push(`<title>Create · orpulus.com/games</title>`);
+				$$renderer.push(`<title>Create · Games</title>`);
 			});
 		});
 		$$renderer.push(`<div class="container"><h1>🛠️ Create</h1> <p class="muted">Everything you make shows up in game lobbies for the whole household.</p> <div class="grid cards"><!--[-->`);

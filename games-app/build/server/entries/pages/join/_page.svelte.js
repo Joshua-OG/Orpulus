@@ -17,7 +17,7 @@ function _page($$renderer, $$props) {
 		function $$render_inner($$renderer) {
 			head("1rdz7hh", $$renderer, ($$renderer) => {
 				$$renderer.title(($$renderer) => {
-					$$renderer.push(`<title>Join a game · orpulus.com/games</title>`);
+					$$renderer.push(`<title>Join a game · Games</title>`);
 				});
 			});
 			$$renderer.push(`<div class="narrow"><form class="panel pad-lg glow stack center"><div class="huge float">📱</div> <h1>Join a game</h1> <p class="muted">Enter a four-letter room code or choose an open game below. No account needed.</p> `);

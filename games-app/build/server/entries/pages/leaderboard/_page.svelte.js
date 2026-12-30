@@ -15,7 +15,7 @@ function _page($$renderer, $$props) {
 		const roomGames = derived(() => CATALOG.filter((g) => g.kind === "room" && canPlay(g, pageData.user)));
 		head("c59208", $$renderer, ($$renderer) => {
 			$$renderer.title(($$renderer) => {
-				$$renderer.push(`<title>Leaderboard · orpulus.com/games</title>`);
+				$$renderer.push(`<title>Leaderboard · Games</title>`);
 			});
 		});
 		$$renderer.push(`<div class="container"><div class="row between"><h1>🏆 Leaderboard</h1> `);

@@ -30,7 +30,7 @@
 	}
 </script>
 
-<svelte:head><title>Sign in · orpulus.com/games</title></svelte:head>
+<svelte:head><title>Sign in · Games</title></svelte:head>
 
 <div class="narrow">
 	<form class="panel pad-lg glow stack" onsubmit={submit}>

@@ -24,7 +24,7 @@ function _page($$renderer, $$props) {
 		function $$render_inner($$renderer) {
 			head("52fghe", $$renderer, ($$renderer) => {
 				$$renderer.title(($$renderer) => {
-					$$renderer.push(`<title>Create account · orpulus.com/games</title>`);
+					$$renderer.push(`<title>Create account · Games</title>`);
 				});
 			});
 			$$renderer.push(`<div class="narrow"><form class="panel pad-lg glow stack"><h1>${escape_html(data.setupNeeded ? "🛠️ Set up your game server" : "🎟️ Create a host account")}</h1> `);

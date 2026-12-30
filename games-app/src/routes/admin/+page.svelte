@@ -129,7 +129,7 @@
 	}
 </script>
 
-<svelte:head><title>Admin · orpulus.com/games</title></svelte:head>
+<svelte:head><title>Admin · Games</title></svelte:head>
 
 <div class="container">
 	<h1>🛠️ Admin</h1>

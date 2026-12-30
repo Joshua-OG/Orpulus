@@ -13,7 +13,7 @@
 	const roomGames = $derived(CATALOG.filter((g) => g.kind === 'room' && canPlay(g, pageData.user)));
 </script>
 
-<svelte:head><title>Leaderboard · orpulus.com/games</title></svelte:head>
+<svelte:head><title>Leaderboard · Games</title></svelte:head>
 
 <div class="container">
 	<div class="row between">

@@ -36,7 +36,7 @@
 	const getData = () => ({ cards: cards.filter((c) => c.text.trim()).map((c) => ({ text: c.text, heat: c.heat, ...(c.type ? { type: c.type } : {}) })) });
 </script>
 
-<svelte:head><title>Deck Builder · orpulus.com/games</title></svelte:head>
+<svelte:head><title>Deck Builder · Games</title></svelte:head>
 
 <div class="container">
 	<h1>🃏 Deck Builder</h1>

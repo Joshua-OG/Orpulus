@@ -23,7 +23,7 @@ function _page($$renderer, $$props) {
 		function $$render_inner($$renderer) {
 			head("1fn41h1", $$renderer, ($$renderer) => {
 				$$renderer.title(($$renderer) => {
-					$$renderer.push(`<title>House Rules · orpulus.com/games</title>`);
+					$$renderer.push(`<title>House Rules · Games</title>`);
 				});
 			});
 			$$renderer.push(`<div class="container"><h1>📏 House Rules Editor</h1> <p class="muted">Every friend group plays differently. Customize the rules, save them, then choose them in the game lobby.</p> `);

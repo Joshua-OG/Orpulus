@@ -46,7 +46,7 @@ function _page($$renderer, $$props) {
 		function $$render_inner($$renderer) {
 			head("11rhoqv", $$renderer, ($$renderer) => {
 				$$renderer.title(($$renderer) => {
-					$$renderer.push(`<title>Story Builder · orpulus.com/games</title>`);
+					$$renderer.push(`<title>Story Builder · Games</title>`);
 				});
 			});
 			$$renderer.push(`<div class="container"><h1>🧵 Story Builder</h1> <p class="muted">Write a branching story scene by scene. Saved stories appear in <a${attr("href", `${stringify(BASE)}/play/choose-path`)}>Choose Your Path</a>.</p> `);

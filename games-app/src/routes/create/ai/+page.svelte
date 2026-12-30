@@ -38,7 +38,7 @@
 	}
 </script>
 
-<svelte:head><title>AI Pack Generator · orpulus.com/games</title></svelte:head>
+<svelte:head><title>AI Pack Generator · Games</title></svelte:head>
 
 <div class="container narrow" style="max-width:820px">
 	<h1>🤖 AI Pack Generator</h1>

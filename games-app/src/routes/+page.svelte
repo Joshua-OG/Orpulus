@@ -131,7 +131,7 @@
 	}
 </script>
 
-<svelte:head><title>orpulus.com/games — game night, sorted</title></svelte:head>
+<svelte:head><title>Games</title></svelte:head>
 <svelte:window onkeydown={onKey} />
 
 <div class="container">

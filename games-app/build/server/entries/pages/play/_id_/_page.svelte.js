@@ -50,7 +50,7 @@ function _page($$renderer, $$props) {
 		function $$render_inner($$renderer) {
 			head("pcpjon", $$renderer, ($$renderer) => {
 				$$renderer.title(($$renderer) => {
-					$$renderer.push(`<title>${escape_html(game().name)} · orpulus.com/games</title>`);
+					$$renderer.push(`<title>${escape_html(game().name)} · Games</title>`);
 				});
 			});
 			ThemeLayer($$renderer, {

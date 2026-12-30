@@ -12,7 +12,7 @@
 	const LABEL = { deck: '🃏 Decks', quiz: '❓ Quizzes', story: '🧵 Stories', rules: '📏 House rules' };
 </script>
 
-<svelte:head><title>Create · orpulus.com/games</title></svelte:head>
+<svelte:head><title>Create · Games</title></svelte:head>
 
 <div class="container">
 	<h1>🛠️ Create</h1>

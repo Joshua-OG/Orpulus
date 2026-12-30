@@ -216,7 +216,7 @@ function _page($$renderer, $$props) {
 		function $$render_inner($$renderer) {
 			head("1uha8ag", $$renderer, ($$renderer) => {
 				$$renderer.title(($$renderer) => {
-					$$renderer.push(`<title>orpulus.com/games — game night, sorted</title>`);
+					$$renderer.push(`<title>Games</title>`);
 				});
 			});
 			$$renderer.push(`<div class="container">`);

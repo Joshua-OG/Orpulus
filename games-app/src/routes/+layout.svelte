@@ -60,7 +60,7 @@
 		<div class="container row between">
 			<a href="{BASE}/" class="logo" aria-label="Home">
 				<img src="{BASE}/favicon.svg" alt="" width="30" height="30" />
-				<span><b>Orpulus</b><span class="dim"> Games</span></span>
+				<span><b>Games</b></span>
 			</a>
 			<nav class="row links" class:open={menuOpen}>
 				<a href="{BASE}/" aria-current={here('/') ? 'page' : undefined}>Library</a>

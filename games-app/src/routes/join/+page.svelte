@@ -11,7 +11,7 @@
 	}
 </script>
 
-<svelte:head><title>Join a game · orpulus.com/games</title></svelte:head>
+<svelte:head><title>Join a game · Games</title></svelte:head>
 
 <div class="narrow">
 	<form class="panel pad-lg glow stack center" onsubmit={go}>

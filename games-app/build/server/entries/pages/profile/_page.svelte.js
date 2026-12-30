@@ -27,7 +27,7 @@ function _page($$renderer, $$props) {
 		function $$render_inner($$renderer) {
 			head("maq4gq", $$renderer, ($$renderer) => {
 				$$renderer.title(($$renderer) => {
-					$$renderer.push(`<title>Profile · orpulus.com/games</title>`);
+					$$renderer.push(`<title>Profile · Games</title>`);
 				});
 			});
 			if (user()) {

@@ -69,7 +69,7 @@
 	}
 </script>
 
-<svelte:head><title>{game.name} · orpulus.com/games</title></svelte:head>
+<svelte:head><title>{game.name} · Games</title></svelte:head>
 
 <ThemeLayer {game} quiet={started} />
 <GameIntro {game} active={started} />

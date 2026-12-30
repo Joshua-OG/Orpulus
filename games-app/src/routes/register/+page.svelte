@@ -28,7 +28,7 @@
 	}
 </script>
 
-<svelte:head><title>Create account · orpulus.com/games</title></svelte:head>
+<svelte:head><title>Create account · Games</title></svelte:head>
 
 <div class="narrow">
 	<form class="panel pad-lg glow stack" onsubmit={submit}>

@@ -27,7 +27,7 @@ function _page($$renderer, $$props) {
 		function $$render_inner($$renderer) {
 			head("131cqbr", $$renderer, ($$renderer) => {
 				$$renderer.title(($$renderer) => {
-					$$renderer.push(`<title>Deck Builder · orpulus.com/games</title>`);
+					$$renderer.push(`<title>Deck Builder · Games</title>`);
 				});
 			});
 			$$renderer.push(`<div class="container"><h1>🃏 Deck Builder</h1> <p class="muted">Cards work in every card game: prompts, Never Ever, Most Likely, Truth or Dare (set the type), Would You Rather (write "A or B"). Use <span class="kbd">{player}</span> for the current player and <span class="kbd">{other}</span> for someone random.</p> `);

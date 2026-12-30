@@ -51,7 +51,7 @@
 	const getData = () => ({ start: 'start', nodes, blurb, emoji });
 </script>
 
-<svelte:head><title>Story Builder · orpulus.com/games</title></svelte:head>
+<svelte:head><title>Story Builder · Games</title></svelte:head>
 
 <div class="container">
 	<h1>🧵 Story Builder</h1>

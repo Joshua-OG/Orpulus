@@ -43,7 +43,7 @@
 		}, { set: 'PIN saved & intimate games unlocked for 2 hours 🔓', lock: 'Locked 🔒', unlock: 'Unlocked for 2 hours 🔓', remove: 'PIN removed' }[action]);
 </script>
 
-<svelte:head><title>Profile · orpulus.com/games</title></svelte:head>
+<svelte:head><title>Profile · Games</title></svelte:head>
 
 {#if user}
 	<div class="container">

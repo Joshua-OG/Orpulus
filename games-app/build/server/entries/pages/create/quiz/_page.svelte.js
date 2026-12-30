@@ -32,7 +32,7 @@ function _page($$renderer, $$props) {
 		function $$render_inner($$renderer) {
 			head("e8lhuj", $$renderer, ($$renderer) => {
 				$$renderer.title(($$renderer) => {
-					$$renderer.push(`<title>Quiz Builder · orpulus.com/games</title>`);
+					$$renderer.push(`<title>Quiz Builder · Games</title>`);
 				});
 			});
 			$$renderer.push(`<div class="container"><h1>❓ Quiz Builder</h1> <p class="muted">Make a quiz about anything — your family, your friend group, your favorite show. Play it in <a${attr("href", `${stringify(BASE)}/play/quiz-night`)}>Quiz Night</a> (pick it under "Use a saved quiz").</p> `);
