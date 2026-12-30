@@ -22,12 +22,12 @@ Upload the zip made by `./make-panel-zip.sh`; it already includes the packages, 
 
 ### Updating through GitHub
 
-Merging to `main` updates the app. The host pulls `main` into the website folder; within about two minutes `app.cjs` copies `games-app/` from there to `releases/` and restarts into it. Games in progress are saved and resumed. `update-status.txt` in the data folder says what happened. A version that cannot start is skipped and the uploaded one runs instead.
+Merging to `main` updates the app. `app.cjs` checks the public GitHub repo every five minutes while the app is running, downloads `games-app/` when it has changed, and restarts into it. Games in progress are saved and resumed. `update-status.txt` in the data folder says what happened. A version that cannot start is skipped and the one before it runs instead. Anyone who can change `main` can change the running app.
 
 - Commit `build/` with every source change: the host does not build.
 - A change to `package-lock.json` needs a new zip upload, because the host does not install packages.
 - `app.cjs` itself is not updated this way. Upload it by hand if it changes.
-- Set `SITE_DIR` if the website folder is not `public_html`.
+- Only the games app is updated, never the rest of the website.
 
 To change the source or the path, run `npm ci && npm run build` on a computer with Node 22.17 or newer and commit `build/` with the change. On Node 20 the database uses node-sqlite3-wasm; on newer versions it uses Node's own SQLite. The database file works with both.
 
