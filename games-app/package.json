@@ -1,0 +1,35 @@
+{
+	"name": "games-josh-lab",
+	"version": "0.0.1",
+	"private": true,
+	"type": "module",
+	"imports": {
+		"#lib": "./src/lib/index.js",
+		"#lib/*": "./src/lib/*"
+	},
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"start": "node --disable-warning=ExperimentalWarning server.js",
+		"preview": "vite preview",
+		"prepare": "svelte-kit sync || echo \"\"",
+		"test": "node --disable-warning=ExperimentalWarning --test tests/*.test.mjs"
+	},
+	"devDependencies": {
+		"@sveltejs/adapter-node": "^6.0.6",
+		"@sveltejs/kit": "^3.2.0",
+		"@sveltejs/vite-plugin-svelte": "^7.3.1",
+		"svelte": "^5.57.3",
+		"vite": "^8.3.8"
+	},
+	"dependencies": {
+		"@anthropic-ai/sdk": "^1.16.0",
+		"chess.js": "^1.4.0",
+		"qrcode": "^1.5.4",
+		"socket.io": "^4.8.4",
+		"socket.io-client": "^4.8.4"
+	},
+	"engines": {
+		"node": ">=22.13"
+	}
+}

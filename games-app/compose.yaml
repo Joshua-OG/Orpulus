@@ -1,0 +1,17 @@
+name: orpulus-games
+services:
+  games:
+    build: .
+    restart: unless-stopped
+    environment:
+      ORIGIN: https://orpulus.com
+      ADDRESS_HEADER: x-real-ip
+      ADMIN_SETUP_CODE: ${ADMIN_SETUP_CODE:?Set ADMIN_SETUP_CODE in .env}
+      AI_DISABLED: "1"
+    ports:
+      # Local only: the web server that owns orpulus.com forwards /games here.
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - game_data:/data
+volumes:
+  game_data:

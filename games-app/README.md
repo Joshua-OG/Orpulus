@@ -1,0 +1,46 @@
+# Orpulus Games
+
+This release serves https://orpulus.com/games/ from one Node process. It never handles the homepage or any other path. The web server that already owns orpulus.com must forward `/games` and everything below it to this process, keeping the `/games` prefix.
+
+The path is set once, in `src/lib/base.js`. Rebuild after changing it.
+
+## What the forwarding rule must do
+
+- Forward `/games` and `/games/*` only, without removing the prefix.
+- Pass WebSocket upgrades on `/games/socket.io/`.
+- Set `X-Real-IP` to the visitor's address, replacing any value the visitor sent. The app returns errors if it is missing while `ADDRESS_HEADER` is set.
+
+## Option A: Node.js app in the hosting panel
+
+Needs Node 22.13 or newer. Upload this folder outside the public web folder, set the application URL to `orpulus.com/games` and the startup file to `server.js`, then run `npm ci` and `npm run build`. Set `ORIGIN=https://orpulus.com`, `AI_DISABLED=1`, `ADMIN_SETUP_CODE` (a long random value) and `DATA_DIR` (a private folder outside the web root). Run exactly one process.
+
+## Option B: Docker on a server
+
+~~~sh
+umask 077
+test -f .env || printf 'ADMIN_SETUP_CODE=%s\n' "$(openssl rand -hex 32)" > .env
+docker compose up -d --build
+docker compose ps
+~~~
+
+The app listens on 127.0.0.1:3000. Point the forwarding rule at it.
+
+## First run
+
+Open https://orpulus.com/games/register and use the setup code to create the administrator. The code is only needed while there are no users. Then create a Tic-Tac-Toe room and join it from a second browser.
+
+## Room visibility
+
+Rooms start unlisted. A signed-in host can list a family or teen lobby. Listings refresh every five seconds. Full lobbies and those without a connected host disappear. Starting, switching games, handing over hosting or restarting clears the listing. Guests can also join by QR, link or four-letter code.
+
+Anyone with a room code can join or watch. Removing a listing does not revoke the code. Create a fresh room for a private group. Keep sensitive content out of public rooms. The original adult categories are still in the library and their content controls are not age verification.
+
+## Operations
+
+Run one app replica. Live connections and listings share process memory. The game_data volume stores SQLite, daily local database backups and restart snapshots. PIN-locked rooms are excluded from snapshots. Back up the volume off-host. Never use docker compose down -v unless discarding all data. Keep the same Compose project name when updating. Preserve .env and the volumes, then run docker compose up -d --build again.
+
+Keep port 3000 private.
+
+## Verify without Docker
+
+With Node 24 and npm, run npm ci, npm run build, npm test, then node tests/e2e/public.mjs. This last check starts an isolated loopback server on port 31982 with temporary data. It exercises the public origin, administrator setup, discovery, host controls, guest play and TV results. Older browser scripts under tests/e2e target the LAN version and its original first-run flow.
