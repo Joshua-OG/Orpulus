@@ -15,6 +15,16 @@ const server = http.createServer((req, res) => {
 });
 
 attachRealtime(server);
+if (process.env.PANEL_PROXY === '1') {
+	// The panel's web server adds the visitor's address as the last X-Forwarded-For entry.
+	// Always replace X-Real-IP, so a visitor cannot choose their own.
+	const setAddress = (req) => {
+		const last = String(req.headers['x-forwarded-for'] ?? '').split(',').pop().trim();
+		req.headers['x-real-ip'] = last || req.socket.remoteAddress || '';
+	};
+	server.prependListener('request', setAddress);
+	server.prependListener('upgrade', setAddress);
+}
 startMaintenance();
 
 server.listen(port, host, () => {

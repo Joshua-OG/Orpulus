@@ -12,7 +12,10 @@ The path is set once, in `src/lib/base.js`. Rebuild after changing it.
 
 ## Option A: Node.js app in the hosting panel
 
-Needs Node 22.13 or newer. Upload this folder outside the public web folder, set the application URL to `orpulus.com/games` and the startup file to `server.js`, then run `npm ci` and `npm run build`. Set `ORIGIN=https://orpulus.com`, `AI_DISABLED=1`, `ADMIN_SETUP_CODE` (a long random value) and `DATA_DIR` (a private folder outside the web root). Run exactly one process.
+1. Create the app with Node 22.13 or newer (24 is best), this folder as the application root, `orpulus.com/games` as the URL and `app.cjs` as the startup file. Do not use `server.js` here: panels cannot load it.
+2. Add these variables: `ORIGIN=https://orpulus.com`, `AI_DISABLED=1`, `ADMIN_SETUP_CODE` (a long random value, at least 16 characters) and `DATA_DIR` (a full path to a private folder outside the web root). `app.cjs` handles the visitor address, so leave `ADDRESS_HEADER` out.
+3. In the panel's terminal, enter the app's environment with the command the panel shows, then run `npm install --include=dev` and `npm run build`.
+4. Restart the app. Run one process only.
 
 ## Option B: Docker on a server
 
