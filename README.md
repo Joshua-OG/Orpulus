@@ -28,6 +28,7 @@ Open http://localhost:8000. The page needs a server (not `file://`) because it u
 | `brand/` | The brand guide, logos, social pictures and the downloadable kit. The site does not link to it or need it |
 | `tools/` | Not needed on the server. See below |
 | `js/vendor/` | three.js, trimmed to what the scene uses. `three-entry.js` explains how to rebuild it |
+| `instructions.html` | How to use the Suite, opened from the footer. Made from the exported work instructions by `tools/instructions/build.py`, with its pictures in `img/guide/` |
 | `privacy.html` | The privacy policy. Update it, and its date, if the site starts to collect or share anything new |
 | `api/demo.php` | Saves demo and consulting requests, emails them, and sends the visitor a confirmation |
 | `api/subscribe.php` | The earlier mailing-list sign-up. Nothing on the page uses it now |
