@@ -306,6 +306,7 @@ th, td { text-align: left; padding: 7px 12px 7px 0; border-bottom: 1px solid var
 #flow-steps { display: grid; gap: 4px; align-content: center; }
 #flow-steps button { display: flex; gap: 16px; align-items: center; width: 100%; padding: 10px 12px; border: 0; border-radius: 12px; background: none; text-align: left; color: var(--soft); line-height: 1.4; transition: background .2s, color .2s; }
 #flow-steps button:hover, #flow-steps [aria-current] { background: var(--raised); color: #e2e8f0; }
+#flow-steps.long { gap: 0; } #flow-steps.long button { padding: 5px 12px; gap: 12px; font-size: .95rem; } #flow-steps.long .node { width: 36px; height: 36px; border-radius: 9px; } #flow-steps.long b { font-size: .98rem; }
 #flow-steps b { display: block; font: 600 1.05rem var(--head); color: #fff; }
 .node { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; background: var(--raised); color: #cbd5e1; transition: background .25s; }
 #flow-steps .done .node, #flow-steps [aria-current] .node { background: var(--accent-deep); color: #fff; }

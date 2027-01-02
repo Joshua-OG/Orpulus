@@ -83,8 +83,9 @@ export const byId = Object.fromEntries(MODULES.map((m) => [m.id, m]));
 // Everyday jobs that cross the modules, told step by step.
 // Each step: [module, what happens, place on the plant map, what travels there].
 export const FLOWS = [
-  { id: 'ship', name: 'Order to delivery', lead: 'A customer order arrives and leaves as a labeled pallet, without anyone typing it twice.',
-    steps: [['edi', 'The order comes in from your customer', 'customer', 'note'], ['erp', 'It is checked and becomes a job', 'office', 'note'], ['mes', 'The line builds it, counting as it goes', 'line', 'note'], ['wms', 'It is picked, packed and labeled', 'shipping', 'box'], ['edi', 'Your customer gets the shipping notice', 'customer', 'box']] },
+  // The full flow, in the same ten steps as the Suite's work instructions.
+  { id: 'ship', name: 'Order to payment', lead: 'One customer order runs through ten steps and nine modules, and nobody types it twice.',
+    steps: [['edi', 'The order comes in from your customer', 'customer', 'note'], ['plan', 'The work is planned around machines and material', 'office', 'note'], ['erp', 'What is missing is ordered', 'supplier', 'note'], ['wms', 'The goods are received by scan', 'receiving', 'box'], ['qms', 'The delivery is inspected before anyone uses it', 'quality', 'box'], ['wms', 'Material is brought to the line', 'line', 'box'], ['mes', 'The parts are made, step by step', 'line', 'note'], ['spc', 'Every measurement is checked as it is taken', 'quality', 'note'], ['wms', 'The order is picked, packed and shipped', 'shipping', 'box'], ['erp', 'The invoice goes out and the payment is matched', 'customer', 'note']] },
   { id: 'repair', name: 'Breakdown to repair', lead: 'A stopped machine calls for help by itself, and the clock runs until it is back.',
     steps: [['mes', 'The operator reports the stop and the reason', 'line', 'note'], ['cmms', 'A work order opens for the technician', 'maintenance', 'note'], ['wms', 'The spare part is issued', 'warehouse', 'person'], ['cmms', 'The fix is made and recorded', 'line', 'person'], ['mes', 'The line restarts and downtime is closed', 'line', 'note']] },
   { id: 'hold', name: 'Early warning to hold', lead: 'A drifting process is caught, and suspect parts cannot slip through to a customer.',
