@@ -19,8 +19,8 @@ const PEOPLE = {
 const fresh = () => ({
   line: 'run', count: 143, checks: 1, stops: 0, lost: 0,
   wo: null, part: false, spare: 3, autoWork: true,
-  pts: [0.4, -0.7, 0.2, 1.1, -0.3, 0.6, -1.2, 0.1, 0.9, -0.4], lot: 'free', lot2: 'free', nc: null, why: 'bore too big', held: false, traced: false, form: null, capa: false, scrap: 2,
-  tab: 'check', meas: [null, null, null, null], pt: 0, red: null, typo: false, signal: null, sigWhy: '', tested: false, checked: 0,
+  pts: [0.4, -0.7, 0.2, 1.1, -0.3, 0.6, -1.2, 0.1, 0.9, -0.4], lot: 'free', lot2: 'free', nc: null, why: 'bore too small', no: 117, past: [], held: false, traced: false, form: null, capa: false, scrap: 2,
+  tab: 'check', meas: [null, null, null, null], pt: 0, red: null, typo: false, signal: null, sigWhy: '', sigNo: null, tested: false, checked: 0,
   plan: null, extra: false, fig: null, alerts: {}, told: {},
   order: 0, counted: false,
   risk: { safety: false, customer: true, tool: false }, change: 0, rev: 'C', signed: false,
@@ -34,7 +34,7 @@ const fresh = () => ({
 });
 let S = fresh(), at = 'mes', tour = null, news = new Set(), box, reduced;
 let menu = null;                                        // open entry of the module's own menu
-let panel = null, query = '', mark = null;              // open panel (search or inbox), and the record to point at
+let panel = null, query = '', mark = null, jumped = false;              // open panel (search or inbox), and the record to point at
 
 /* ── Small pieces of screen ─────────────────────────────────── */
 const btn = (act, label, o = {}) => `<button type="button" data-do="${act}" class="${o.main ? 'main' : ''}"${o.off ? ' disabled' : ''}${o.on != null ? ` aria-pressed="${o.on}"` : ''}>${label}</button>`;
@@ -48,6 +48,7 @@ const linePill = () => ({ run: pill('ok', 'Running'), down: pill('bad', 'Stopped
 const lotPill = (lot = S.lot) => ({ free: pill('ok', 'Free to use'), hold: pill('bad', 'Blocked'), rework: pill('wait', 'In rework'), scrap: pill('off', 'Scrapped') })[lot];
 const tell = (id, text) => { S.feed.unshift([id, text]); if (id !== at) news.add(id); };
 const riskScore = () => 1 + S.risk.safety * 2 + S.risk.customer + S.risk.tool;
+const approvers = () => ['Quality', S.risk.customer && 'Customer contact', S.risk.tool && 'Engineering', S.risk.safety && 'Safety'].filter(Boolean);
 const riskWord = () => (riskScore() > 3 ? 'High' : riskScore() > 1 ? 'Medium' : 'Low');
 const lineOutput = () => { const rate = [30, 34, 24].map((r, i) => r * S.people.crew[i]); const low = Math.min(...rate); return { rate, low, i: rate.indexOf(low) }; };
 // Why lot 88 cannot be measured or reported right now.
@@ -71,8 +72,8 @@ function tryPlan(k) {
 // Figures with their history: [name, last four days, today, unit, target, good when high?, what moved it]
 const FIGS = {
   parts: () => ['Parts today', [168, 174, 151, 180], S.count, '', TARGET, true, S.line === 'run' ? (S.lost ? `The slipping belt cost ${S.lost} minutes.` : 'Still counting. The line is running at its normal speed.') : 'Line 1 is standing, so nothing is added.'],
-  oee: () => ['Line effectiveness', [74, 76, 63, 78], 77 - Math.round(S.lost / 3) - (S.line === 'run' ? 0 : 12), '%', 70, true, S.line === 'run' ? (S.lost ? `${S.lost} minutes of stops, all from one drive belt.` : 'No stops today. Wednesday fell because a sensor failed.') : 'Line 1 is standing right now.'],
-  scrap: () => ['Scrapped today', [3, 1, 6, 2], S.scrap, ' parts', 5, false, S.scrap > 5 ? `The scrapped parts from problem 0117.` : 'Setup parts only. Wednesday rose because of a worn drill.'],
+  oee: () => ['Line effectiveness', [74, 76, 63, 78], 77 - Math.round(S.lost / 3) - (S.line === 'run' ? 0 : 12), '%', 70, true, S.line === 'run' ? (S.lost ? `${S.lost} minutes of stops, all from one drive belt.` : 'No stops today. Monday fell because a sensor failed.') : 'Line 1 is standing right now.'],
+  scrap: () => ['Scrapped today', [3, 1, 6, 2], S.scrap, ' parts', 5, false, S.scrap > 5 ? 'Parts that Quality decided to scrap.' : 'Setup parts only. Monday rose because of a worn drill.'],
 };
 const missed = (k) => { const [, , now, , target, high] = FIGS[k](); return high ? now < target : now > target; };
 const openTasks = () => S.tasks.filter((t) => !t[2]);
@@ -82,21 +83,21 @@ const VIEWS = {
   plan() {
     const hours = 11 + (S.order >= 2 ? 4 : 0);
     return `<h4>This week on Line 1</h4>${list(
-      row('Job 1041, valve body', '96 parts, in production', pill('ok', 'On time')),
+      row('Job 1041, valve body', '96 parts, in production', blocked() || S.line !== 'run' ? pill('wait', 'At risk') : pill('ok', 'On time')),
       row('Job 1044, housing', '60 parts, starts tomorrow', pill('ok', 'On time')),
       S.order >= 2 && row('Job 1048, valve assembly', '24 parts for a new customer order', S.order === 2 ? btn('release', 'Send to production', { main: true }) : pill('ok', S.order >= 4 ? 'Built' : 'Released')))}
       <div class="meter"><span>Hours planned</span><i><b style="width:${(hours / 16) * 100}%"></b></i><span>${hours} of 16</span></div>
       ${S.order < 2 ? note('New jobs land here when a customer order is accepted.', go(S.order ? 'erp' : 'edi')) : ''}
       <h4>What if?</h4><div class="acts">${Object.entries(WHATIF).map(([k, [t]]) => btn(`try:${k}`, t, { on: S.plan === k })).join('')}</div>
-      ${S.plan ? `${list(...tryPlan(S.plan).map(([name, late]) => row(name, 'If this happened', late ? pill('bad', `${late} hours late`) : pill('ok', 'On time'))))}<div class="acts">${btn('extra', S.extra ? 'With an extra shift' : 'Try an extra shift', { on: S.extra })}</div><p class="tiny">This is a copy of the plan. Nothing real has changed.</p>` : ''}`;
+      ${S.plan ? `${list(...tryPlan(S.plan).map(([name, late]) => row(name, 'If this happened', late ? pill('bad', `${late} ${late === 1 ? 'hour' : 'hours'} late`) : pill('ok', 'On time'))))}<div class="acts">${btn('extra', S.extra ? 'With an extra shift' : 'Try an extra shift', { on: S.extra })}</div><p class="tiny">This is a copy of the plan. Nothing real has changed.</p>` : ''}`;
   },
   mes() {
     const checks = ['Scan the part', 'Tighten 4 bolts', 'Leak test', 'Visual check'];
-    if (S.line === 'down') return `<div class="top"><h4>Station 20, Line 1</h4>${linePill()}</div>${note(S.wo ? 'The line is stopped. A work order is already waiting for Maintenance.' : 'The line is stopped. Nobody was told, because the rule in Hub is off.', S.wo ? go('cmms') : btn('callhelp', 'Call Maintenance', { main: true }))}`;
+    if (S.line === 'down') return `<div class="top"><h4>Station 20, Line 1</h4>${linePill()}</div>${note(S.wo ? 'The line is stopped. A work order is already waiting for Maintenance.' : 'The line is stopped. Nobody was told, because the rule in Hub was off when it stopped.', S.wo ? go('cmms') : btn('callhelp', 'Call Maintenance', { main: true }))}${S.lot === 'rework' ? note('Lot 88 waits here for rework until the line runs again.') : ''}`;
     if (S.line === 'hold') return `<div class="top"><h4>Station 20, Line 1</h4>${linePill()}</div>${note('A bad measurement put this line on hold. Quality has to decide first.', go('qms'))}`;
     return `<div class="top"><h4>Station 20, Line 1</h4>${linePill()}</div>
       <ol class="checks">${checks.map((c, i) => `<li class="${i < S.checks ? 'done' : ''}"><span>${c}</span>${i < S.checks ? pill('ok', 'Passed') : i === S.checks ? btn('check', i === 3 ? 'Pass and finish part' : 'Do this step', { main: true }) : pill('off', 'Next')}</li>`).join('')}</ol>
-      ${S.wrong ? `<div class="say alarm"><p><b>Wrong part.</b> This label belongs to another part, so nothing was booked. Take it away and scan the right one.</p></div>` : ''}
+      ${S.wrong ? `<div class="say alarm" role="alert"><p><b>Wrong part.</b> This label belongs to another part, so nothing was booked. Take it away and scan the right one.</p></div>` : ''}
       ${S.lot === 'rework' ? note(`${S.lot2 === 'rework' ? 'Lots 88 and 89 are' : 'Lot 88 is'} waiting here for rework.`, btn('reworked', 'Finish the rework', { main: true })) : ''}
       <div class="meter"><span>Parts today</span><i><b style="width:${Math.min(100, (S.count / TARGET) * 100)}%"></b></i><span>${S.count} of ${TARGET}</span></div>
       <div class="acts">${S.order === 3 ? btn('build', 'Build order 1048', { main: true }) : ''}${btn('wrong', 'Scan a wrong part')}${btn('stop', 'Report a stop')}</div>
@@ -109,21 +110,22 @@ const VIEWS = {
   sim() {
     const o = lineOutput(), names = ['Machining', 'Assembly', 'Test and pack'];
     return `<h4>What if we moved people?</h4><ul class="rows">${names.map((s, i) => `<li><div><b>${s}</b><small>${o.rate[i]} parts an hour${i === o.i ? ', this is the bottleneck' : ''}</small><i class="bar${i === o.i ? ' hot' : ''}"><b style="width:${Math.min(100, o.rate[i] / 1.2)}%"></b></i></div>
-      <div class="end step">${btn(`less:${i}`, '<span aria-hidden="true">−</span><span class="sr">One person fewer</span>', { off: S.people.crew[i] < 2 })}<output>${S.people.crew[i]} ${S.people.crew[i] === 1 ? 'person' : 'people'}</output>${btn(`more:${i}`, '<span aria-hidden="true">+</span><span class="sr">One person more</span>', { off: S.people.crew[i] > 3 })}</div></li>`).join('')}</ul>
+      <div class="end step">${btn(`less:${i}`, '<span aria-hidden="true">−</span><span class="sr">One person fewer, ${s}</span>', { off: S.people.crew[i] < 2 })}<output>${S.people.crew[i]} ${S.people.crew[i] === 1 ? 'person' : 'people'}</output>${btn(`more:${i}`, '<span aria-hidden="true">+</span><span class="sr">One person more, ${s}</span>', { off: S.people.crew[i] > 3 })}</div></li>`).join('')}</ul>
       <p class="big-num"><b>${o.low}</b> good parts an hour with ${S.people.crew.reduce((a, b) => a + b)} people</p>`;
   },
   qms() {
     if (S.form) return `<h4>New problem report</h4><p class="ask">What is wrong with lot 88?</p><div class="acts">${['Scratched surface', 'Wrong label', 'Burr on the edge'].map((w) => btn(`what:${w}`, w, { on: S.form.what === w })).join('')}</div>
-      <ul class="rows"><li><div><b>Put these parts on hold</b><small>${S.form.hold ? 'Nobody can use or ship them until Quality decides' : 'People can still use them'}</small></div><div class="end">${btn('tick', S.form.hold ? 'Yes' : 'No', { on: S.form.hold })}</div></li></ul>
+      <ul class="rows"><li><div><b>Put these parts on hold</b><small>${S.form.hold ? 'Nobody can use or ship them until Quality decides' : 'People can still use them'}</small></div><div class="end">${btn('tick', `${S.form.hold ? 'Yes' : 'No'}<span class="sr">, put these parts on hold</span>`, { on: S.form.hold })}</div></li></ul>
       <div class="acts">${btn('create', 'Create the report', { main: true })}${btn('cancel', 'Cancel')}</div>`;
-    if (S.nc === 'open') return `<div class="top"><h4>Problem 0117: ${S.why}</h4>${pill('bad', 'Open')}</div>${list(
-      row('Found by', S.held ? 'Process control, Line 1' : 'A report from the floor', S.held ? go('spc', 'See the chart') : ''), row('Lot 88', '12 parts', lotPill()),
+    if (S.nc === 'open') return `<div class="top"><h4>Problem 0${S.no}: ${S.why}</h4>${pill('bad', 'Open')}</div>${list(
+      row('Found by', S.held ? 'Process control, Line 1' : 'A report from the floor', S.held && S.sigNo === S.no ? go('spc', 'See the chart') : ''), row('Lot 88', '12 parts', lotPill()),
       S.traced && row('Lot 89', '8 parts, made on the same machine the same day', S.lot2 === 'hold' ? lotPill('hold') : btn('holdmore', 'Put it on hold too', { main: true })), row('Production', 'Line 1', linePill()))}
       ${S.traced ? '' : note('Could other parts have the same problem?', btn('extend', 'Trace and extend'))}
       <p class="ask">What should happen to ${S.lot2 === 'hold' ? 'the 20 parts' : 'the 12 parts'}?</p><div class="acts">${btn('decide:rework', 'Rework them', { main: !S.traced || S.lot2 === 'hold' })}${btn('decide:scrap', 'Scrap them')}${btn('decide:free', 'Use them as they are')}</div>`;
     return `<h4>Quality records</h4>${list(
-      S.nc && row(`Problem 0117: ${S.why}`, `Decision: ${{ free: 'use as is', rework: 'rework', scrap: 'scrap' }[S.nc]}`, pill('ok', 'Closed')),
-      S.capa && row('Corrective action 044', `So that “${S.why}” does not come back. Someone else checks later that it worked.`, pill('wait', 'In progress')),
+      ...[S.nc && { no: S.no, why: S.why, how: S.nc, capa: S.capa }, ...S.past].filter(Boolean).flatMap((q) => [
+        row(`Problem 0${q.no}: ${q.why}`, { free: 'Decision: use as is. In the full Suite you also request a concession.', rework: 'Decision: rework', scrap: 'Decision: scrap' }[q.how], pill('ok', 'Closed')),
+        q.capa && row(`Corrective action 0${q.no - 73}`, `So that “${q.why}” does not come back. Someone else checks later that it worked.`, pill('wait', 'In progress'))]),
       row('Problem 0112: missing label', 'Closed last week', pill('ok', 'Closed')))}
       ${S.nc && !S.capa ? note('Decided. Now make sure it does not come back.', btn('capa', 'Open a corrective action', { main: true })) : ''}${busy() || `<div class="acts">${btn('report', 'Report a problem', { main: !S.nc })}</div>`}`;
   },
@@ -137,9 +139,9 @@ const VIEWS = {
   moc() {
     const q = [['safety', 'Does it affect safety?'], ['customer', 'Will the customer notice?'], ['tool', 'Does it need new tooling?']];
     return `<div class="top"><h4>Change 031: new seal supplier</h4>${pill(riskScore() > 3 ? 'bad' : riskScore() > 1 ? 'wait' : 'ok', `${riskWord()} risk`)}</div>
-      <ul class="rows">${q.map(([k, t]) => `<li><div><b>${t}</b></div><div class="end">${btn(`risk:${k}`, S.risk[k] ? 'Yes' : 'No', { on: S.risk[k], off: S.change > 0 })}</div></li>`).join('')}</ul>
-      <p class="tiny">Needs approval from: ${['Quality', S.risk.customer && 'Customer contact', S.risk.tool && 'Engineering', S.risk.safety && 'Safety'].filter(Boolean).join(', ')}</p>
-      ${S.change === 0 ? `<div class="acts">${btn('send', 'Send for approval', { main: true })}</div>` : S.change === 1 ? note('Sent. The request is in the Hub inbox.', go('hub')) : S.rev === 'C' ? note('Approved. The new instruction can be released.', go('docs')) : note('Done. The instruction is released and the change is in place.')}`;
+      <ul class="rows">${q.map(([k, t]) => `<li><div><b>${t}</b></div><div class="end">${btn(`risk:${k}`, `${S.risk[k] ? 'Yes' : 'No'}<span class="sr">, ${t}</span>`, { on: S.risk[k], off: S.change > 0 })}</div></li>`).join('')}</ul>
+      <p class="tiny">Needs approval from: ${approvers().join(', ')}</p>
+      ${S.change === 0 ? `<div class="acts">${btn('send', 'Send for approval', { main: true })}</div>` : S.change === 1 ? note('Sent. The approvers find it in Access.', go('core')) : S.rev === 'C' ? note('Approved. The new instruction can be released.', go('docs')) : note('Done. The instruction is released and the change is in place.')}`;
   },
   ci() {
     const cols = ['Ideas', 'Trying it', 'Working'], saved = S.ideas.filter((i) => i[1] === 2).reduce((a, i) => a + i[2], 0);
@@ -193,96 +195,95 @@ const VIEWS = {
   },
   pmo() {
     const late = openTasks().reduce((a, t) => a + t[1], 0), done = S.tasks.length - openTasks().length;
-    return `<div class="top"><h4>Launch: valve assembly, version 2</h4>${late <= 7 ? pill('ok', 'On track') : pill('wait', 'Tight')}</div><ul class="rows">${S.tasks.map(([t, d, ok], i) => `<li><div><b>${t}</b><small>${ok ? 'Done' : `${d} days of work left`}</small></div><div class="end">${btn(`task:${i}`, ok ? 'Reopen' : 'Mark done', { main: !ok })}</div></li>`).join('')}</ul>
+    return `<div class="top"><h4>Launch: valve assembly, version 2</h4>${late <= 7 ? pill('ok', 'On track') : pill('wait', 'Tight')}</div><ul class="rows">${S.tasks.map(([t, d, ok], i) => `<li><div><b>${t}</b><small>${ok ? 'Done' : `${d} days of work left`}</small></div><div class="end">${btn(`task:${i}`, `${ok ? 'Reopen' : 'Mark done'}<span class="sr">: ${t}</span>`, { main: !ok })}</div></li>`).join('')}</ul>
       <div class="meter"><span>Ready</span><i><b style="width:${(done / S.tasks.length) * 100}%"></b></i><span>${late ? `${late} days left` : 'Ready to launch'}</span></div>`;
   },
   dashboard() {
     const a = { line: S.line === 'run' ? [S.stops ? `Line 1 is running again. It lost ${S.lost} minutes to a slipping belt.` : 'Line 1 is running. There were no stops today.', 'mes'] : S.line === 'down' ? ['Line 1 stopped because the drive belt slipped.', S.wo ? 'cmms' : 'mes'] : ['Line 1 is on hold because one part was outside its limits.', 'qms'],
-      order: blocked() ? [`Order 1041 is at risk. ${blocked()} of its parts are on hold.`, 'wms'] : S.order && S.order < 6 ? ['No order is late. Order 1048 is on its way and due Friday.', 'erp'] : ['No order is at risk today.', 'erp'] }[S.ask];
+      order: blocked() ? [S.order === 4 ? `Orders 1041 and 1048 are at risk. ${blocked()} parts they need are on hold.` : `Order 1041 is at risk. ${blocked()} of its parts are on hold.`, 'wms'] : S.order && S.order < 6 ? ['No order is late. Order 1048 is on its way and due Friday.', 'erp'] : ['No order is at risk today.', 'erp'] }[S.ask];
     return `<h4>Good morning. Here is your plant.</h4><div class="tiles">${tile('open:mes', 'Line 1', { run: 'Running', down: 'Stopped', hold: 'On hold' }[S.line], S.lost ? `${S.lost} min lost today` : 'No time lost today')}${tile('open:qms', 'Quality', S.nc === 'open' ? '1 open' : 'All clear', blocked() ? `${blocked()} parts on hold` : 'No stock on hold')}${tile('open:erp', 'Order 1048', ['Not here yet', 'New', 'Planned', 'Released', 'Built', 'Packed', 'Shipped'][S.order], S.order ? 'Due Friday' : 'Try Customer data')}</div>
       <p class="ask">Press a figure to see what moved it</p><div class="tiles three">${Object.entries(FIGS).map(([k, f]) => { const [name, , now, unit, target, high] = f(); return `<button type="button" class="tile" data-do="fig:${k}" aria-pressed="${S.fig === k}"><small>${name}</small><b>${now}${unit}</b><span>${high ? 'At least' : 'At most'} ${target}${unit}</span></button>`; }).join('')}</div>${S.fig ? figure(S.fig) : ''}
       <p class="ask">Ask a question</p><div class="acts">${btn('ask:line', 'How is Line 1 doing?', { on: S.ask === 'line' })}${btn('ask:order', 'Is any order at risk?', { on: S.ask === 'order' })}</div>${a ? note(a[0], go(a[1], `Source: ${byId[a[1]].name}`)) : ''}`;
   },
   data() {
-    const d = { output: [168, 174, 151, 180, S.count], scrap: [3, 1, 6, 2, S.scrap], lost: [8, 0, 34, 5, S.lost] }[S.measure], unit = { output: 'parts', scrap: 'parts', lost: 'minutes' }[S.measure], top = Math.max(...d, 1), days = ['Mon', 'Tue', 'Wed', 'Thu', 'Today'];
-    const why = { output: ['A normal day.', 'A normal day.', 'A 34-minute stop held the line back.', 'Best day this week.', 'Still counting.'], scrap: ['Setup parts.', 'Setup parts.', 'A worn drill, found by Process control.', 'Setup parts.', S.lot === 'scrap' ? 'Lot 88 was scrapped.' : 'Setup parts.'], lost: ['Changeover.', 'No stops.', 'A sensor failed on Line 1.', 'Changeover.', S.lost ? 'A drive belt slipped on Line 1.' : 'No stops so far.'] }[S.measure];
+    const d = { output: [168, 174, 151, 180, S.count], scrap: [3, 1, 6, 2, S.scrap], lost: [8, 0, 34, 5, S.lost] }[S.measure], unit = { output: 'parts', scrap: 'parts', lost: 'minutes' }[S.measure], top = Math.max(...d, 1), days = ['Thu', 'Fri', 'Mon', 'Tue', 'Today'];
+    const why = { output: ['A normal day.', 'A normal day.', 'A 34-minute stop held the line back.', 'Best day this week.', 'Still counting.'], scrap: ['Setup parts.', 'Setup parts.', 'A worn drill, found by Process control.', 'Setup parts.', S.lot === 'scrap' ? (S.lot2 === 'scrap' ? 'Lots 88 and 89 were scrapped.' : 'Lot 88 was scrapped.') : 'Setup parts.'], lost: ['Changeover.', 'No stops.', 'A sensor failed on Line 1.', 'Changeover.', S.lost ? 'A drive belt slipped on Line 1.' : 'No stops so far.'] }[S.measure];
     return `<div class="acts">${[['output', 'Parts made'], ['scrap', 'Scrap'], ['lost', 'Minutes lost']].map(([k, t]) => btn(`measure:${k}`, t, { on: S.measure === k })).join('')}</div><div class="cols">${d.map((v, i) => `<button type="button" data-do="bar:${i}" aria-pressed="${S.bar === i}" aria-label="${days[i]}: ${v} ${unit}"><span>${v}</span><i style="height:${(v / top) * 108 + 2}px"></i><small>${days[i]}</small></button>`).join('')}</div>${note(S.bar == null ? 'Tap a column to see what was behind it.' : `${days[S.bar]}: ${d[S.bar]} ${unit}. ${why[S.bar]}`)}`;
   },
   hub() {
-    const inbox = waiting().map((w) => row(w.name, w.sub, w.key === 'change' ? btn('approve', 'Approve', { main: true }) : btn(`rec:${w.key}`, 'Open')));
-    return `<h4>Your inbox</h4>${inbox.length ? list(...inbox) : note('Nothing is waiting for you.')}<h4>A rule you can switch</h4>${list(row('When a line stops, open a work order', S.autoWork ? 'On: Maintenance hears about it at once' : 'Off: someone has to call', btn('rule', S.autoWork ? 'On' : 'Off', { on: S.autoWork })))}
+    return `<h4>A rule you can switch</h4>${list(row('When a line stops, open a work order', S.autoWork ? 'On: Maintenance hears about it at once' : 'Off: someone has to call', btn('rule', `${S.autoWork ? 'On' : 'Off'}<span class="sr">, open a work order when a line stops</span>`, { on: S.autoWork })))}
       <h4>Follow an order, a lot or a machine</h4><div class="acts">${Object.entries(TRACE).map(([k, [name]]) => btn(`trace:${k}`, name, { on: S.trace === k })).join('')}</div>${S.trace ? timeline(S.trace) : ''}`;
   },
   core() {
-    return `<h4>Access requests</h4>${list(row('Dana, new warehouse lead', S.access ? `Can use Warehouse for ${S.end} days` : 'Asks for: Warehouse', S.access ? pill('ok', 'Approved') : pill('wait', 'Waiting')))}
-      ${S.access ? note('Dana can sign in now. You will get a reminder before the access ends.', btn('revoke', 'Take access away')) : `<p class="ask">For how long?</p><div class="acts">${[30, 90, 365].map((d) => btn(`end:${d}`, d === 365 ? '1 year' : `${d} days`, { on: S.end === d })).join('')}</div><div class="acts">${btn('grant', 'Approve', { main: true })}</div>`}`;
+    return `${S.change === 1 ? `<h4>Approvals</h4>${list(row('Change 031, new seal supplier', `${riskWord()} risk. Needs: ${approvers().join(', ')}`, pill('wait', 'Waiting')))}${note('You sent this change, so other people have to approve it.', btn('approve', 'Ask them to approve', { main: true }))}` : ''}<h4>Access requests</h4>${list(row('Dana, new warehouse lead', S.access === 'ended' ? 'Had access to Warehouse' : S.access ? `Can use Warehouse for ${S.end} days` : 'Asks for: Warehouse', S.access === 'ended' ? pill('off', 'Access ended') : S.access ? pill('ok', 'Approved') : pill('wait', 'Waiting')))}
+      ${S.access === 'ended' ? note('Dana can no longer open Warehouse.', btn('grant', 'Give access again')) : S.access ? note('Dana can sign in now. You will get a reminder before the access ends.', btn('revoke', 'Take access away')) : `<p class="ask">For how long?</p><div class="acts">${[30, 90, 365].map((d) => btn(`end:${d}`, d === 365 ? '1 year' : `${d} days`, { on: S.end === d })).join('')}</div><div class="acts">${btn('grant', 'Approve', { main: true })}</div>`}`;
   },
 };
 
 /* ── Process control, one screen per tab ────────────────────── */
 const SPC = {
   check() {
-    if (S.nc === 'open') return note(`Problem 0117 is open${S.lot === 'hold' ? ', and lot 88 is on hold' : ''}. Quality has to decide before you go on.`, go('qms'));
+    if (S.nc === 'open') return note(`Problem 0${S.no} is open${S.lot === 'hold' ? ', and lot 88 is on hold' : ''}. Quality has to decide before you go on.`, go('qms'));
     if (busy()) return busy();
     const all = S.meas.every((v) => v != null), [name, , lo, hi] = POINTS[S.pt], far = S.red != null && Math.abs(S.red - POINTS[S.pt][1]) > POINTS[S.pt][1] * 0.1;
     return `<div class="check"><svg class="drawing" viewBox="0 0 440 200" aria-hidden="true">
-        <g fill="#263149" stroke="#a3b0c4" stroke-width="2"><rect x="50" y="40" width="120" height="120" rx="14"/><circle cx="110" cy="100" r="42" fill="#1a2332"/><circle cx="110" cy="100" r="24" fill="#0d1117"/>${[[68, 58], [152, 58], [68, 142], [152, 142]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#0d1117"/>`).join('')}<path d="M280 40h22v36h56V52h22v96h-22v-24h-56v36h-22z"/></g>
-        <g stroke="#64748b" stroke-width="1.5" fill="none"><path d="M50 34V14M170 34V14M50 22H170M68 150v36M152 150v36M68 178h84M280 166v20M380 154v32M280 178h100"/><path d="M110 76v48M86 100h48" stroke-dasharray="5 4"/></g>
+        <g class="d-part" stroke-width="2"><rect x="50" y="40" width="120" height="120" rx="14"/><circle cx="110" cy="100" r="42"/><circle class="d-hole" cx="110" cy="100" r="24"/>${[[68, 58], [152, 58], [68, 142], [152, 142]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" class="d-hole"/>`).join('')}<path d="M280 40h22v36h56V52h22v96h-22v-24h-56v36h-22z"/></g>
+        <g class="d-dim" stroke-width="1.5" fill="none"><path d="M50 34V14M170 34V14M50 22H170M68 150v36M152 150v36M68 178h84M280 166v20M380 154v32M280 178h100"/><path d="M110 76v48M86 100h48" stroke-dasharray="5 4"/></g>
         ${POINTS.map(([, , , , x, y], i) => `<g class="pt${i === S.pt && !all ? ' on' : ''}${S.meas[i] != null ? ' ok' : ''}${i === S.pt && S.red != null ? ' red' : ''}" data-do="pick:${i}"><circle cx="${x}" cy="${y}" r="13"/><text x="${x}" y="${y + 5}">${i + 1}</text></g>`).join('')}</svg>
       <ol class="points">${POINTS.map(([n, , a, b], i) => `<li><button type="button" data-do="pick:${i}" aria-pressed="${i === S.pt && !all}"><b>${i + 1}. ${n}</b><span>${S.meas[i] != null ? `${mm(S.meas[i], i)}, inside` : `${mm(a, i).replace(' mm', '')} to ${mm(b, i)}`}</span></button></li>`).join('')}</ol></div>
       ${all ? note('All four points are inside their limits.', btn('save', 'Save and take the next part', { main: true }))
-        : S.red != null ? `<div class="say alarm"><p><b>${far ? 'Is this right?' : 'Outside the limits.'}</b> ${name} reads ${mm(S.red, S.pt)}, and it should be ${mm(lo, S.pt).replace(' mm', '')} to ${mm(hi, S.pt)}.</p><div class="acts">${btn('remeasure', 'Measure again')}${btn('confirm', 'Confirm it', { main: true })}</div></div>`
+        : S.red != null ? `<div class="say alarm"><p id="suite-red"><b>${far ? 'Is this right?' : 'Outside the limits.'}</b> ${name} reads ${mm(S.red, S.pt)}, and it should be ${mm(lo, S.pt).replace(' mm', '')} to ${mm(hi, S.pt)}.</p><div class="acts">${btn('remeasure', 'Measure again')}${btn('confirm', 'Confirm it', { main: true }).replace('<button', '<button aria-describedby="suite-red"')}</div></div>`
         : `<form class="measure" novalidate><label for="suite-value">${name}, in mm</label><input id="suite-value" name="value" inputmode="decimal" autocomplete="off" maxlength="8" ${S.typo ? 'aria-invalid="true" aria-describedby="suite-typo"' : ''}/><button type="submit">Enter</button></form>${S.typo ? '<p class="tiny" id="suite-typo" role="alert">Please type a number, for example 25.01.</p>' : ''}
       <div class="acts">${btn('gauge:good', 'Read the gauge: good part', { main: true })}${btn('gauge:bad', 'Read the gauge: bad part')}</div>`}
       ${S.checked ? `<p class="tiny">${S.checked} ${S.checked === 1 ? 'part' : 'parts'} checked today</p>` : ''}`;
   },
   chart() {
     const n = S.pts.length, x = (i) => 40 + (i * 470) / 15, y = (v) => 85 - v * 19, bad = Math.abs(S.pts[n - 1]) > 3;
-    return `<div class="top"><h4>Bore size, valve body</h4>${S.signal === 'open' ? pill('bad', 'Signal to answer') : bad ? pill('bad', 'Out of limits') : pill('ok', 'In control')}</div>
-      <svg class="plot" viewBox="0 0 530 170" role="img" aria-label="Control chart, latest bore ${bad ? 'outside' : 'inside'} the limits">
+    return `<div class="top"><h4>Bore size, valve body</h4>${S.signal === 'open' ? pill('bad', 'Signal to answer') : bad ? pill('bad', 'Out of control') : pill('ok', 'In control')}</div>
+      <svg class="plot" viewBox="0 0 530 176" role="img" aria-label="Control chart, latest bore ${bad ? 'outside' : 'inside'} the control limits">
         ${[3, -3].map((l) => `<path d="M40 ${y(l)}H512" stroke="#a3b0c4" stroke-width="1.5" stroke-dasharray="6 4"/>`).join('')}<path d="M40 85H512" stroke="#334155"/>
-        <text x="42" y="${y(3) - 6}">Upper limit</text><text x="42" y="${y(-3) + 16}">Lower limit</text>
+        <text x="42" y="${y(3) - 6}">Upper control limit</text><text x="42" y="${y(-3) + 22}">Lower control limit</text>
         <polyline points="${S.pts.map((v, i) => `${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="#818cf8" stroke-width="2"/>
         ${S.pts.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="${Math.abs(v) > 3 ? 7 : 4.5}" fill="${Math.abs(v) > 3 ? '#f43f5e' : '#818cf8'}" stroke="#0d1117" stroke-width="2"/>`).join('')}</svg>
-      ${S.signal === 'open' ? `<p><b>What happened:</b> ${S.sigWhy}. One measurement is beyond its limit, so look for the cause.</p><p class="ask">What caused it?</p><div class="acts">${['Worn drill', 'Wrong setup', 'Dirt on the fixture'].map((c) => btn(`cause:${c}`, c)).join('')}</div>`
-        : S.signal ? note(`Answered. Cause: ${S.signal.toLowerCase()}.`, S.nc === 'open' ? go('qms') : '') : note('Points between the two lines are normal, even if they go up and down.', btn('tab:check', 'Measure a part'))}`;
+      ${S.signal === 'open' ? `<p><b>What happened:</b> ${S.sigWhy}. One point is beyond its line, so look for the cause.</p><p class="ask">What caused it?</p><div class="acts">${['Worn drill', 'Wrong setup', 'Dirt on the fixture'].map((c) => btn(`cause:${c}`, c)).join('')}</div>`
+        : S.signal ? note(`Answered. Cause: ${S.signal.toLowerCase()}.`, S.nc === 'open' ? go('qms') : '') : note('Points between the two lines are normal, even if they go up and down. The lines are tighter than the drawing, so a drift shows before a part is bad.', btn('tab:check', 'Measure a part'))}`;
   },
   release() {
-    const why = [S.nc === 'open' && ['Problem 0117 is open', 'Quality has to decide first', go('qms')], S.nc !== 'open' && S.lot === 'rework' && ['The parts are in rework', 'Production has to finish them', go('mes')],
-      S.signal === 'open' && ['A signal has no answer', 'Somebody has to write down the cause', btn('tab:chart', 'Answer it')], !S.tested && S.lot !== 'scrap' && ['The leak test is missing', 'Needed for every lot before it ships', btn('test', 'Log a passed test')]].filter(Boolean);
+    const why = [S.nc === 'open' && [`Problem 0${S.no} is open`, 'Quality has to decide first', go('qms')], S.nc !== 'open' && S.lot === 'rework' && ['The parts are in rework', 'Production has to finish them', go('mes')],
+      S.signal === 'open' && ['A signal has no answer', 'Somebody has to write down the cause', btn('tab:chart', 'Answer it')], !S.tested && S.lot !== 'scrap' && ['The leak test is missing', 'Needed for every lot before it ships', S.nc === 'open' || S.lot === 'rework' ? '' : btn('test', 'Log a passed test')]].filter(Boolean);
     return `<div class="top"><h4>Lot 88, valve bodies</h4>${S.lot === 'scrap' ? pill('off', 'Scrapped') : why.length ? pill('bad', 'Do not ship') : pill('ok', 'May ship')}</div>${S.lot === 'scrap' ? note('These parts were scrapped, so there is nothing to ship.') : why.length ? list(...why.map((w) => row(...w))) : note('Tests passed, no open signal and nothing on hold. Warehouse can ship this lot.', go('wms'))}`;
   },
 };
 
 // One figure over five days, its target, what moved it, and "tell me when".
 function figure(k) {
-  const [name, past, now, unit, target, high, moved] = FIGS[k](), all = [...past, now], top = Math.max(...all, target) * 1.22, x = (i) => 30 + i * 112, y = (v) => 128 - (v / top) * 108, days = ['Mon', 'Tue', 'Wed', 'Thu', 'Today'];
-  return `<div class="figure"><svg class="plot" viewBox="0 0 530 158" role="img" aria-label="${name}: ${all.map((v, i) => `${days[i]} ${v}${unit}`).join(', ')}. Target ${target}${unit}.">
-      <path d="M20 ${y(target)}H500" stroke="#a3b0c4" stroke-width="1.5" stroke-dasharray="6 4"/><text x="500" y="${y(target) - 6}" text-anchor="end">Target ${target}${unit}</text>
-      <polyline points="${all.map((v, i) => `${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="#818cf8" stroke-width="2.5"/>${all.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="#818cf8"/><text x="${x(i)}" y="${y(v) - 11}" text-anchor="middle">${v}</text><text x="${x(i)}" y="154" text-anchor="middle">${days[i]}</text>`).join('')}</svg>
+  const [name, past, now, unit, target, high, moved] = FIGS[k](), all = [...past, now], top = Math.max(...all, target) * 1.22, x = (i) => 30 + i * 112, y = (v) => 128 - (v / top) * 108, days = ['Thu', 'Fri', 'Mon', 'Tue', 'Today'];
+  return `<div class="figure"><p class="tiny">${name}. The dashed line is the target: ${target}${unit}.</p><svg class="plot" viewBox="0 0 530 158" role="img" aria-label="${name}: ${all.map((v, i) => `${days[i]} ${v}${unit}`).join(', ')}. Target ${target}${unit}.">
+      <path d="M20 ${y(target)}H500" stroke="#a3b0c4" stroke-width="1.5" stroke-dasharray="6 4"/>
+      <polyline points="${all.map((v, i) => `${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="#818cf8" stroke-width="2.5"/>${all.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="#818cf8"/><text x="${x(i)}" y="${y(v) + (v < target ? 24 : -11)}" text-anchor="middle">${v}</text><text x="${x(i)}" y="154" text-anchor="middle">${days[i]}</text>`).join('')}</svg>
     ${note(`<b>What moved it:</b> ${moved}`, btn(`alert:${k}`, S.alerts[k] ? 'You will be told' : `Tell me when it ${missed(k) ? (high ? 'reaches' : 'is back to') : high ? 'falls below' : 'goes above'} ${target}${unit}`, { on: !!S.alerts[k] }))}</div>`;
 }
 
 /* ── The module's own menu, as in the Suite ─────────────────── */
 function menuBar() {
   const { at: here, bar } = MENUS[at], now = at === 'spc' && S.tab === 'chart' ? 'Signals' : at === 'qms' && S.form ? 'Problems' : here, open = bar.find(([n]) => n === menu), short = byId[at].abbr;
-  $('.menu-bar').innerHTML = `<p>${icon(at)}<b>${short && /^[A-Z]{3}$/.test(short) ? short : byId[at].name}</b></p><ul>${bar.map(([n, pages]) => `<li><button type="button" data-menu="${n}" aria-expanded="${n === menu}"${n === now ? ' class="here"' : ''}>${n}${n === now ? '<span class="sr"> (you are here)</span>' : ''}${pages.length ? '<i aria-hidden="true"></i>' : ''}</button></li>`).join('')}</ul>${open ? `<div class="pages"><p>${open[1].length ? `<b>${open[0]}</b> in the full Suite: ${open[1].join(' · ')}` : `<b>${open[0]}</b> opens straight from the bar in the full Suite.`}</p></div>` : ''}`;
+  $('.menu-bar').innerHTML = `<p>${icon(at)}<b>${MENUS[at].name ?? (short && /^[A-Z]{3}$/.test(short)) ? MENUS[at].name ?? short : byId[at].name}</b></p><ul>${bar.map(([n, pages]) => `<li><button type="button" data-menu="${n}" aria-expanded="${n === menu}"${n === now ? ' class="here"' : ''}>${n}${n === now ? '<span class="sr"> (you are here)</span>' : ''}${pages.length ? '<i aria-hidden="true"></i>' : ''}</button></li>`).join('')}</ul>${open ? `<div class="pages"><p>${open[1].length ? `<b>${open[0]}</b> in the full Suite: ${open[1].join(' · ')}` : `<b>${open[0]}</b> opens straight from the bar in the full Suite.`}</p></div>` : ''}`;
 }
 
 /* ── Inbox and search ───────────────────────────────────────── */
 // Everything that waits for somebody. key = a record below.
 const waiting = () => [
-  S.nc === 'open' && { key: 'problem', name: 'Decide about problem 0117', sub: `${blocked() || 12} parts, ${S.why}` }, S.wo === 'open' && { key: 'work', name: 'Repair the Line 1 conveyor', sub: 'Work order 552, the line is standing' },
+  S.nc === 'open' && { key: 'problem', name: `Decide about problem 0${S.no}`, sub: `${S.lot2 === 'hold' ? 20 : 12} parts, ${S.why}` }, S.wo === 'open' && { key: 'work', name: 'Repair the Line 1 conveyor', sub: 'Work order 552, the line is standing' },
   S.signal === 'open' && { key: 'signal', name: 'Answer a signal', sub: 'Process control, Line 1' }, S.nc !== 'open' && S.lot === 'rework' && { key: 'rework', name: 'Rework lot 88', sub: 'Production, Line 1' },
   S.order === 1 && { key: 'order', name: 'Accept order 1048', sub: '24 valve assemblies, due Friday' }, S.po !== 1 && { key: 'po', name: 'Purchase order 2210 needs a second person', sub: 'You made it, so Finance has to approve' },
-  S.change === 1 && { key: 'change', name: 'Approve change 031', sub: `New seal supplier, ${riskWord().toLowerCase()} risk` }, S.access === 0 && { key: 'access', name: 'Access request', sub: 'Dana would like to use Warehouse' }, S.off === 0 && { key: 'dayoff', name: 'Day off', sub: 'Sam asked for Friday' },
+  S.change === 1 && { key: 'change', name: 'Change 031 waits for approval', sub: `New seal supplier, ${riskWord().toLowerCase()} risk` }, S.access === 0 && { key: 'access', name: 'Access request', sub: 'Dana would like to use Warehouse' }, S.off === 0 && { key: 'dayoff', name: 'Day off', sub: 'Sam asked for Friday' },
 ].filter(Boolean);
 // Records that search and the inbox can open: [name, kind, module, the line to point at, set-up].
 const RECORDS = {
   order: ['Order 1048', 'Customer order', 'erp', 'Order 1048'], order41: ['Order 1041', 'Customer order', 'erp', 'Order 1041'], order44: ['Order 1044', 'Customer order', 'erp', 'Order 1044'], po: ['Purchase order 2210', 'Purchase order, drive belts', 'erp', 'Purchase order 2210'],
   lot: ['Lot 88', 'Stock, valve bodies', 'wms', 'lot 88'], lot2: ['Lot 89', 'Stock, valve bodies', 'wms', 'lot 89'], belts: ['Drive belts', 'Spare part', 'wms', 'Drive belts'], seals: ['Seal kits', 'Stock', 'wms', 'Seal kits'],
-  problem: ['Problem 0117', 'Quality record', 'qms', 'Problem 0117', () => { S.form = null; }], signal: ['Bore size, Line 1', 'Control chart', 'spc', null, () => { S.tab = 'chart'; }], check: ['Part check, valve body', 'Measuring on a picture', 'spc', null, () => { S.tab = 'check'; }], ship: ['Release of lot 88', 'May it ship?', 'spc', null, () => { S.tab = 'release'; }],
-  work: ['Work order 552', 'Repair, Line 1 conveyor', 'cmms', 'Work order 552'], line: ['Line 1, Station 20', 'Machine', 'mes', 'Station 20'], rework: ['Rework of lot 88', 'Production', 'mes', 'rework'], change: ['Change 031', 'New seal supplier', 'hub', 'Approve change 031'], moc: ['Change 031, details', 'New seal supplier', 'moc', 'Change 031'],
+  problem: ['Problem record, lot 88', 'Quality record', 'qms', 'Problem 01', () => { S.form = null; }], signal: ['Bore size, Line 1', 'Control chart', 'spc', null, () => { S.tab = 'chart'; }], check: ['Part check, valve body', 'Measuring on a picture', 'spc', null, () => { S.tab = 'check'; }], ship: ['Release of lot 88', 'May it ship?', 'spc', null, () => { S.tab = 'release'; }],
+  work: ['Work order 552', 'Repair, Line 1 conveyor', 'cmms', 'Work order 552'], line: ['Line 1, Station 20', 'Machine', 'mes', 'Station 20'], rework: ['Rework of lot 88', 'Production', 'mes', 'rework'], change: ['Change 031, approval', 'New seal supplier', 'core', 'Change 031'], moc: ['Change 031, details', 'New seal supplier', 'moc', 'Change 031'],
   doc: ['Work instruction, valve assembly', 'Document', 'docs', 'Revision'], access: ['Access for Dana', 'Access request', 'core', 'Dana'], dayoff: ['Sam', 'Line operator', 'hr', 'Day off', () => { S.who = 'sam'; }], alex: ['Alex', 'Assembler', 'hr', null, () => { S.who = 'alex'; }], jo: ['Jo', 'Maintenance technician', 'hr', null, () => { S.who = 'jo'; }],
   launch: ['Launch, valve assembly version 2', 'Project', 'pmo', 'Launch'],
 };
@@ -311,28 +312,30 @@ function openPanel(which) {
 }
 
 // One time line across all modules, from the same messages as "Who heard about it".
-const TRACE = { order: ['Order 1048', /1048/], lot: ['Lot 88', /lots? 88|problem 0117|scrapped parts/i], line: ['Line 1', /line 1|work order 552|lost time/i] };
+const TRACE = { order: ['Order 1048', /1048/], lot: ['Lot 88', /lots? 88|problem 01\d\d|scrapped parts/i], line: ['Line 1', /line 1|work order 552|lost time/i] };
 function timeline(k) {
   const [name, match] = TRACE[k], hits = S.feed.filter(([, text]) => match.test(text)).reverse();
   return hits.length ? `<ol class="line">${hits.map(([id, text]) => `<li><b>${byId[id].name}</b><span>${text}</span>${go(id, 'Open')}</li>`).join('')}</ol>` : note(`Nothing has happened to ${name} yet. Follow one of the stories at the top, then come back.`);
 }
 
 /* ── What the buttons do ────────────────────────────────────── */
-const chartPoint = (bore) => { S.pts.push(Math.max(-4.1, Math.min(4.1, (bore - 25) / 0.01))); if (S.pts.length > 16) S.pts.shift(); };
-// Opens problem 0117. measured = found at the line, which then has to wait too.
+// Control limits are 0.012 mm either side, tighter than the drawing (0.03).
+const chartPoint = (bore) => { S.pts.push(Math.max(-4.1, Math.min(4.1, Math.round((bore - 25) / 0.004 * 1e3) / 1e3))); if (S.pts.length > 16) S.pts.shift(); };
+// Opens a problem record. measured = found at the line, which then has to wait too.
 function problem(why, hold, measured) {
-  Object.assign(S, { nc: 'open', why, traced: false, capa: false, tested: false, held: measured, lot: hold ? 'hold' : 'free', lot2: 'free' });
+  if (S.nc) { S.past.unshift({ no: S.no, why: S.why, how: S.nc, capa: S.capa }); S.no++; }        // the first record stays
+  Object.assign(S, { form: null, nc: 'open', why, traced: false, capa: false, tested: false, held: measured, lot: hold ? 'hold' : 'free', lot2: 'free' });
   if (measured && S.line === 'run') { S.line = 'hold'; tell('mes', 'Line 1 is on hold.'); }
   if (hold) tell('wms', 'Lot 88 is blocked, 12 parts.');
-  tell('qms', `Problem 0117 opened: ${why}.`);
+  tell('qms', `Problem 0${S.no} opened: ${why}.`);
 }
 const ACTIONS = {
   wrong() { S.wrong = true; },
   check() { S.wrong = false; if (++S.checks > 3) { S.checks = 0; S.count++; tell('mes', `Part finished. That makes ${S.count} today.`); } },
-  stop() { S.line = 'down'; S.stops++; S.part = false; tell('dashboard', 'Line 1 shows as stopped.'); if (S.autoWork) ACTIONS.callhelp(); else { S.wo = null; tell('hub', 'The rule is off, so nobody was called.'); } },
+  stop() { if (!S.spare) { S.spare = 3; tell('wms', 'New drive belts arrived, 3 in stock.'); } S.line = 'down'; S.stops++; S.part = false; tell('dashboard', 'Line 1 shows as stopped.'); if (S.autoWork) ACTIONS.callhelp(); else { S.wo = null; tell('hub', 'The rule is off, so nobody was called.'); } },
   callhelp() { S.wo = 'open'; tell('cmms', 'Work order 552 opened for the Line 1 conveyor.'); },
   start() { S.wo = 'started'; tell('mes', 'Jo is on the way to Line 1.'); },
-  part() { S.part = true; S.spare = Math.max(0, S.spare - 1); tell('wms', `One drive belt issued, ${S.spare} left.`); tell('erp', 'Purchase request drafted for new belts.'); if (!S.spare) S.spare = 3; },
+  part() { S.part = true; S.spare = Math.max(0, S.spare - 1); tell('wms', `One drive belt issued, ${S.spare} left.`); tell('erp', 'Purchase request drafted for new belts.'); },
   finish() { S.wo = 'done'; S.line = S.held ? 'hold' : 'run'; S.lost += 12; tell('mes', S.line === 'run' ? 'Line 1 is running again.' : 'Repaired, but still on hold for Quality.'); tell('data', '12 minutes of lost time recorded.'); },
   restart() { begin(tour?.id ?? null); },
   tab(k) { S.tab = k; },
@@ -346,17 +349,20 @@ const ACTIONS = {
   },
   gauge(how) {
     const [, size, lo, hi] = POINTS[S.pt], half = (hi - lo) / 2;
-    ACTIONS.value((size + half * (how === 'bad' ? 1.4 : [0.3, -0.5, 0.1, 0.6, -0.2][(S.checked + S.pt) % 5])).toFixed(3));
+    ACTIONS.value((size + half * (how === 'bad' ? (S.pt ? 1.4 : -1.4) : [0.3, -0.25, 0.1, 0.2, -0.2][(S.checked + S.pt) % 5])).toFixed(3));
   },
   remeasure() { S.red = null; },
-  save() { chartPoint(S.meas[0]); S.checked++; S.meas = [null, null, null, null]; S.pt = 0; tell('mes', 'Part check passed: 4 of 4 points on Line 1.'); },
+  save() {
+    chartPoint(S.meas[0]); if (Math.abs(S.pts.at(-1)) > 3) Object.assign(S, { signal: 'open', sigNo: null, sigWhy: `bore ${S.pts.at(-1) > 0 ? 'above' : 'below'} the control limit, but still good to use`, tab: 'chart' });
+    S.checked++; S.meas = [null, null, null, null]; S.pt = 0; tell('mes', 'Part check passed: 4 of 4 points on Line 1.'); },
   confirm() {
     if (S.red == null) return;
     const [name, size] = POINTS[S.pt]; if (S.pt === 0) chartPoint(S.red);
     problem(`${name.toLowerCase()} too ${S.red > size ? 'big' : 'small'}`, true, true);
-    S.signal = 'open'; S.sigWhy = S.why; S.red = null; S.meas = [null, null, null, null]; S.pt = 0;
+    if (S.pt === 0) Object.assign(S, { signal: 'open', sigWhy: S.why, sigNo: S.no });
+    S.red = null; S.meas = [null, null, null, null]; S.pt = 0;
   },
-  cause(c) { S.signal = c; tell('qms', `Cause added to problem 0117: ${c.toLowerCase()}.`); if (c === 'Worn drill') tell('cmms', 'Change the drill on Line 1 at the next break.'); },
+  cause(c) { S.signal = c; if (S.sigNo) tell('qms', `Cause added to problem 0${S.sigNo}: ${c.toLowerCase()}.`); else tell('ci', `A drift on Line 1 was answered: ${c.toLowerCase()}.`); if (c === 'Worn drill') tell('cmms', 'Change the drill on Line 1 at the next break.'); },
   test() { S.tested = true; tell('wms', 'Leak test passed for lot 88.'); },
   report() { S.form = { what: 'Scratched surface', hold: true }; }, what(w) { S.form.what = w; }, tick() { S.form.hold = !S.form.hold; }, cancel() { S.form = null; },
   create() { const { what, hold } = S.form; S.form = null; problem(what.toLowerCase(), hold, false); },
@@ -368,7 +374,7 @@ const ACTIONS = {
     tell('wms', { free: `${lots} ${are} free to use again.`, rework: `${lots} moved to rework.`, scrap: `${lots} taken out of stock.` }[how]);
     if (S.line === 'hold') { S.line = 'run'; tell('mes', 'Line 1 may run again.'); }
   },
-  reworked() { if (S.lot2 === 'rework') S.lot2 = 'free'; S.lot = 'free'; tell('wms', 'Lot 88 is reworked and free to use again.'); tell('spc', 'Lot 88 needs a new leak test before it ships.'); },
+  reworked() { if (S.lot2 === 'rework') S.lot2 = 'free'; S.lot = 'free'; S.tested = false; tell('wms', 'Lot 88 is reworked and free to use again.'); tell('spc', 'Lot 88 needs a new leak test before it ships.'); },
   capa() { S.capa = true; tell('ci', `New case: stop “${S.why}” from coming back.`); },
   try(k) { S.plan = S.plan === k ? null : k; }, extra() { S.extra = !S.extra; },
   fig(k) { S.fig = S.fig === k ? null : k; }, alert(k) { S.alerts[k] = !S.alerts[k]; S.told[k] = missed(k); },
@@ -377,12 +383,12 @@ const ACTIONS = {
   receive() { S.order = 1; tell('erp', 'New customer order 1048.'); },
   job() { S.order = 2; tell('plan', 'Job 1048 is ready to plan.'); tell('edi', 'Order confirmation 1048 sent to the customer.'); },
   release() { S.order = 3; tell('mes', 'Job 1048 is waiting at Line 1.'); },
-  build() { S.order = 4; S.count += 24; tell('wms', '24 valve assemblies are ready to pack.'); tell('dashboard', `Parts today went up to ${S.count}.`); },
-  pack() { S.order = 5; tell('edi', 'Pallet label printed. The shipping notice is ready.'); },
+  build() { S.order = 4; S.count += 24; tell('wms', 'Order 1048 is built: 24 valve assemblies are ready to pack.'); tell('dashboard', `Parts today went up to ${S.count}.`); },
+  pack() { S.order = 5; tell('edi', 'Pallet label for order 1048 printed. The shipping notice is ready.'); },
   notice() { S.order = 6; tell('erp', 'Order 1048 marked as shipped.'); tell('dashboard', 'Order 1048 shows as shipped.'); },
   counted() { S.counted = true; tell('erp', 'Seal kit stock corrected to 118.'); },
   risk(k) { S.risk[k] = !S.risk[k]; },
-  send() { S.change = 1; tell('hub', 'Change 031 is waiting for approval.'); },
+  send() { S.change = 1; tell('core', 'Change 031 is waiting for approval.'); },
   approve() { S.change = 2; tell('docs', 'Instruction revision D can be released.'); tell('moc', 'Change 031 was approved.'); },
   revise() { S.rev = 'D'; tell('mes', 'Stations now show revision D.'); tell('moc', 'Change 031 is in place.'); },
   sign() { S.signed = true; tell('skills', 'Your sign-off is on record.'); },
@@ -395,7 +401,7 @@ const ACTIONS = {
   task(i) { S.tasks[i][2] = !S.tasks[i][2]; if (!openTasks().length) tell('dashboard', 'Valve assembly, version 2 is ready to launch.'); },
   ask(q) { S.ask = q; }, measure(m) { S.measure = m; S.bar = null; }, bar(i) { S.bar = +i; },
   rule() { S.autoWork = !S.autoWork; },
-  end(d) { S.end = +d; }, grant() { S.access = 1; tell('wms', 'Dana can sign in to Warehouse.'); }, revoke() { S.access = 0; tell('wms', 'Dana\'s access has ended.'); },
+  end(d) { S.end = +d; }, grant() { S.access = 1; tell('wms', 'Dana can sign in to Warehouse.'); }, revoke() { S.access = 'ended'; tell('wms', 'Dana\'s access has ended.'); },
 };
 
 /* ── Guided stories ─────────────────────────────────────────── */
@@ -416,6 +422,7 @@ const $ = (s) => box.querySelector(s);
 
 // Something the visitor did is in the way of the next step: what to press first, and why.
 function detour(want) {
+  if (want === 'open:cmms' && S.line === 'down' && !S.wo) return [at === 'mes' ? 'callhelp' : 'open:mes', 'The rule in Hub is off, so call Maintenance yourself.'];
   if (!want || want.startsWith('open:') || $(`.view [data-do="${want}"]`)) return null;
   const step = (id, act, why) => [at === id && $(`.view [data-do="${act}"]`) ? act : `open:${id}`, why];
   if (S.form && at === 'qms') return ['cancel', 'First close this report.'];
@@ -423,6 +430,7 @@ function detour(want) {
   if ((S.line === 'hold' && ['stop', 'build', 'finish'].includes(want)) || (want === 'pack' && blocked())) return step('qms', 'decide:rework', 'First Quality has to decide about the parts on hold.');
   if (want === 'gauge:bad' && (S.lot === 'rework')) return step('mes', 'reworked', 'First finish the rework.');
   if (want === 'gauge:bad' && S.lot === 'scrap') return ['restart', 'Lot 88 is scrapped. Start over to begin this story again.'];
+  if (want === 'gauge:bad' && S.meas.every((m) => m != null)) return step('spc', 'save', 'This part is good. Save it and take the next one.');
   return null;
 }
 let lastGuide = '', lastFeed = '';
@@ -432,7 +440,7 @@ function guideBar(why) {
   return `<p><b>${done ? 'Done' : `Step ${tour.i + 1} of ${t.steps.length}`}</b> ${done ? tour.end ?? t.end : why ?? t.steps[tour.i][1]}</p><div class="acts"><button type="button" data-tour="">${done ? 'Try something else' : 'Leave the story'}</button></div>`;
 }
 function draw(moved) {
-  const m = byId[at], on = box.contains(document.activeElement) && document.activeElement, key = on && on.dataset.do, typing = on && on.id === 'suite-value', inPanel = on && $('.panel').contains(on);
+  const m = byId[at], on = box.contains(document.activeElement) && document.activeElement, key = on && on.dataset.do, typing = on && on.id === 'suite-value', inPanel = on && $('.panel').contains(on), inNav = on && !!on.closest('.nav');
   const reached = S.count >= TARGET;
   $('.goal').innerHTML = `<span>Today's goal</span><i><b style="width:${Math.min(100, (S.count / TARGET) * 100)}%"></b></i><span><b>${S.count} of ${TARGET} parts</b>${reached ? ', reached' : S.line === 'run' ? '' : ', waiting for Line 1'}</span>`;
   $('.goal').classList.toggle('held', S.line !== 'run' && !reached);
@@ -470,18 +478,25 @@ function draw(moved) {
   if (want) box.querySelectorAll(`.view [data-do="${want}"], .nav [data-do="${want}"], .nav-small [data-do="${want}"]`).forEach((e) => e.classList.add('next'));
   // On a phone the module buttons are a menu, so the story offers its own button.
   const hop = $('.guide .acts');
-  if (want?.startsWith('open:') && !$(`.view [data-do="${want}"]`)) hop.insertAdjacentHTML('afterbegin', `<button type="button" class="next phone-only" data-do="${want}">Open ${byId[want.slice(5)].name}</button>`);
+  if (want?.startsWith('open:') && !$(`.view [data-do="${want}"]`)) hop.insertAdjacentHTML('afterbegin', `<button type="button" class="next phone-only hop" data-do="${want}">Open ${byId[want.slice(5)].name}</button>`);
   drawPanel();
-  if (mark) { const hit = [...s.querySelectorAll('.rows li, .top, .say, h4')].find((e) => e.textContent.includes(mark)); hit?.classList.add('found'); }
+  let hit = null;
+  if (mark) { hit = [...s.querySelectorAll('.rows li, .top, .say, h4')].find((e) => e.textContent.includes(mark)); hit?.classList.add('found'); }
+  if (!on) return;
+  // Keep the keyboard where the work is: the same button if it is still there, else the new screen.
+  const same = key && [...box.querySelectorAll(`.view [data-do="${key}"]:not(:disabled), .nav [data-do="${key}"]`)].find((e) => e.offsetParent && (!key.startsWith('open:') || inNav));
   if (typing && $('#suite-value')) $('#suite-value').focus({ preventScroll: true });
-  else if (typing || inPanel) ($('.view .main') ?? s).focus({ preventScroll: true });
-  else if (key) (box.querySelector(`.view [data-do="${key}"]:not(:disabled), .nav [data-do="${key}"]`) || s).focus({ preventScroll: true });
+  else if (typing) ($('.view .main') ?? s).focus({ preventScroll: true });
+  else if (same) same.focus({ preventScroll: true });
+  else if (key || inPanel || !box.contains(document.activeElement)) s.focus({ preventScroll: true });
+  if (jumped && (inPanel || moved)) (hit ?? (s.getBoundingClientRect().top > innerHeight - 120 || s.getBoundingClientRect().top < 0 ? $('.head') : null))?.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+  jumped = false;
 }
 // Steps that only become possible after the ones before them, so doing one early counts.
 const SURE = /^(confirm|holdmore|decide|reworked|start|part|finish|job|release|build|pack|notice)/;
 function act(what) {
   const cut = what.indexOf(':'); let name = cut < 0 ? what : what.slice(0, cut), arg = cut < 0 ? '' : what.slice(cut + 1);
-  const from = at; mark = null;
+  const from = at; mark = null; jumped = name === 'rec' || name === 'open';
   if (name === 'rec') { const [, , id, point, set] = RECORDS[arg]; set?.(); mark = point; at = id; what = `open:${id}`; name = 'open'; news.delete(at); panel = null; }
   else if (name === 'open') { at = arg; news.delete(at); panel = null; if (arg === 'spc') S.tab = S.nc === 'open' ? 'chart' : 'check'; } else ACTIONS[name](arg);
   for (const k in S.alerts) { const now = missed(k); if (S.alerts[k] && now !== S.told[k]) tell('dashboard', `You asked to be told: ${FIGS[k]()[0].toLowerCase()} is now ${FIGS[k]()[2]}${FIGS[k]()[3]}.`); S.told[k] = now; }
@@ -491,7 +506,9 @@ function act(what) {
     const i = fits(steps[tour.i]?.[0]) ? tour.i : SURE.test(name) ? steps.findIndex(([w], k) => k > tour.i && fits(w)) : -1;
     if (i >= 0) tour.i = i + 1;
     if (tour.id === 'bad' && name === 'decide' && arg !== 'rework') { tour.i = steps.length; tour.end = arg === 'scrap' ? 'The bad parts were scrapped. None of them reached a customer.' : 'You decided to use the parts as they are, and that decision is on record.'; }
+    if (tour.id === 'repair' && tour.i >= steps.length && S.line !== 'run') tour.end ??= S.line === 'hold' ? 'The machine is repaired, but Quality still has to release Line 1.' : 'The repair was done, but Line 1 has stopped again.';
     if (tour.id === 'bad') {                                   // steps whose work is already done
+      if (tour.i <= 1 && S.nc !== 'open') tour.i = S.red != null ? 1 : 0;
       if (tour.i === 4 && S.nc === 'open' && S.traced) tour.i = 5;
       if (tour.i === 5 && S.lot2 === 'hold') tour.i = 6;
       if (tour.i >= 2 && tour.i <= 6 && S.nc !== 'open') tour.i = S.nc === 'rework' ? 7 : steps.length;
@@ -508,6 +525,7 @@ function begin(id) {
 }
 
 export function openModule(id) { if (id !== at) act(`open:${id}`); }
+export const focusScreen = () => $('.view').focus({ preventScroll: true });
 export function startApp(el, opts) {
   box = el; reduced = opts.reduced;
   box.innerHTML = `<div class="app-bar"><svg aria-hidden="true"><use href="#mark"/></svg><b>Orpulus</b><span class="full">Manufacturing Suite</span>
@@ -543,11 +561,11 @@ export function startApp(el, opts) {
   box.addEventListener('input', (e) => { if (e.target.id === 'suite-find') { query = e.target.value; $('.panel ul').innerHTML = hits(); } });
   box.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && panel) { const back = panel === 'search' ? '.find' : '.in-box'; panel = null; drawPanel(); $(back).focus(); }
-    else if (e.target.id === 'suite-find' && e.key === 'Enter') { const r = results()[0]; if (r) act(r[0]); }
+    else if (e.target.id === 'suite-find' && e.key === 'Enter') { const r = results()[0]; if (r) { e.preventDefault(); act(r[0]); } }
   });
   // Ctrl K works like in the Suite, but only while the demo fills most of the screen.
   addEventListener('keydown', (e) => {
-    if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'k') return;
+    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'k') return;
     if ($('.shot').open) return;
     const r = box.getBoundingClientRect(); if (Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) < innerHeight * 0.5) return;
     e.preventDefault(); if (panel !== 'search') openPanel('search'); else $('#suite-find').focus();
