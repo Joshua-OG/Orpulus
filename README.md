@@ -47,6 +47,12 @@ tools/films/encode.sh frames-out                         # makes video/*.mp4 and
 
 Logos come from one definition in `tools/brand/make.py`. Run it, then `node tools/brand/export.js` for the PNGs, social pictures, PDF guide and zip.
 
+## Updating the live site
+
+`tools/server/update-site.sh` runs on the server every 5 minutes from a cron job and copies pages, scripts, styles and pictures from `main`. How to set it up is at the top of the file. `/site-version.txt` on the live site shows the version and the last check.
+
+It leaves `admin/`, `api/`, `db/` and the games app alone. Upload changes to PHP files by hand. A new page or folder has to be added to the lists in the script on the server.
+
 ## Before you publish
 
 - Set the `ORPULUS_ADMIN_PASSWORD` environment variable on the server. The fallback in `admin/index.php` is public.
