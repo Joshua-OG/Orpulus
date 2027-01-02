@@ -72,7 +72,7 @@ export const MODULES = [
     does: ['History from every module in one place', 'Build your own charts and tables', 'Trace a number back to its source'] },
   { id: 'hub', area: 'connect', name: 'Hub', icon: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 9V4M12 20v-5M9.4 13.5l-4.4 2.5M19 8l-4.4 2.5M9.4 10.5L5 8M19 16l-4.4-2.5',
     line: 'When something happens in one module, the others know.',
-    does: ['One inbox for approvals, tasks and alerts', 'Set your own rules, with no code', 'Follow any order, lot or machine on one time line'] },
+    does: ['Brings every message from one module to the others', 'Set your own rules, with no code', 'Follow any order, lot or machine on one time line'] },
   { id: 'core', area: 'connect', name: 'Access', icon: 'M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11M12 15v2.5',
     line: 'One sign-in, and people see only what they should.',
     does: ['Ask for access, and the owner approves it', 'Set an end date, with a reminder before it', 'A record of who changed what'] },

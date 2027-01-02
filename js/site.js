@@ -1,6 +1,6 @@
 // Page behaviour: menu, scale gauge, click-around Suite, request form.
 import { AREAS, MODULES, byId } from './suite-data.js';
-import { startApp, openModule } from './suite-app.js';
+import { startApp, openModule, focusScreen } from './suite-app.js';
 import { startDemo } from './signal-demo.js';
 import { startFilms, startRace } from './floor.js';
 import { startMap } from './plant-map.js';
@@ -88,6 +88,7 @@ startApp($('#suite-app'), { reduced });
 addEventListener('orpulus:module', (e) => {
   openModule(e.detail.id);
   $('#suite-app').scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+  focusScreen();
 });
 
 // Every module in one list, from the same data as the demo.

@@ -137,7 +137,6 @@ a.ask { justify-self: start; }
 .guide b { margin-right: 6px; }
 #suite-app .acts { padding: 0; gap: 8px; }
 #suite-app .guide.on button { border-color: rgba(255, 255, 255, .5); }
-#suite-app .phone-only { display: none; }
 .nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; padding: 18px 20px; border-bottom: 1px solid var(--line); }
 .nav > div { display: grid; gap: 4px; align-content: start; }
 #suite-app .nav h4 { font: 500 .9rem Inter, sans-serif; color: var(--soft); padding: 0 10px 6px; }
@@ -308,6 +307,19 @@ a.ask { justify-self: start; }
 @media (max-width: 899px) { .app-bar .full, .on-air { display: none; } #suite-app .find { order: 5; flex-basis: 100%; max-width: none; margin: 0; } #suite-app .in-box { margin-left: auto; } .head { flex-wrap: wrap; } .head > div { flex: 1 1 200px; } .menu-bar { padding-inline: 12px; } .menu-bar ul { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; } .menu-bar li { flex: none; } }
 
 #suite-app .in-box b { color: #fff; }
+#suite-app { overflow: clip; }
+#suite-app .guide.on { position: sticky; top: 68px; z-index: 5; padding-block: 10px; min-height: 0; }
+#suite-app .guide.on :focus-visible { outline-color: #fff; }
+#suite-app .guide.on .hop { background: #fff; color: #312e9c; border-color: #fff; }
+#suite-app .view, #suite-app .head, #suite-app .found { scroll-margin-block: 150px 40px; }
+#suite-app button.lv2:hover:not(:disabled) { background: #4338ca; color: #fff; }
+#suite-app .menu-bar button { position: relative; }
+#suite-app .step button { flex: none; } .shot .shut { flex: none; }
+#suite-app .find span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#suite-app .drawing { background: var(--card); border: 1px solid var(--line); }
+.d-part { fill: var(--raised); stroke: var(--axis); } .d-hole { fill: var(--card); } .d-dim { stroke: var(--axis); }
+@media (max-width: 1150px) { #suite-app .app-bar .full, #suite-app .on-air, #suite-app .clock { display: none; } }
+@media (max-width: 560px) { #suite-app .rows li:has(.step) { flex-wrap: wrap; } #suite-app .rows li:has(.step) > div:first-child { flex-basis: 100%; } #suite-app .end.step { max-width: none; } }
 @media (max-width: 420px) { #suite-app .board { grid-template-columns: minmax(0, 1fr); } #suite-app .grid4 { gap: 5px; grid-template-columns: .7fr repeat(3, minmax(0, 1fr)); } #suite-app .grid4 b, #suite-app .grid4 button { font-size: .8rem; overflow-wrap: anywhere; } }
 
 /* Privacy policy */
