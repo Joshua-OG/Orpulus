@@ -46,9 +46,9 @@
   <a class="brand" href="#top" aria-label="Orpulus, back to top"><svg aria-hidden="true"><use href="#mark"/></svg>Orpulus</a>
   <nav id="menu" aria-label="Main">
     <a href="#consulting">Consulting</a>
+    <a href="#work">How we work</a>
     <a href="#suite">Suite</a>
     <a href="#modules">Try it</a>
-    <a href="#work">How we work</a>
     <a href="#about">About</a>
     <a class="btn small" href="#contact">Book a demo</a>
   </nav>
@@ -63,7 +63,7 @@
     <div class="copy">
       <h1>Better-run factories, and the system that keeps them that way.</h1>
       <p class="lead"><b>Our goal is to help scale manufacturing in the US.</b> We help manufacturers launch new parts, fix quality problems and get more from the lines they already have. We also advise businesses that are ready to grow and need stronger operations to do it.</p>
-      <p class="acts"><a class="btn" href="#contact">Book a Suite demo</a><a class="btn ghost" href="#consulting">See how we help</a></p>
+      <p class="acts"><a class="btn" href="#contact" data-interest="demo">Book a Suite demo</a><a class="btn ghost" href="#consulting">See how we help</a></p>
     </div>
   </section>
 
@@ -72,11 +72,12 @@
       <h2>It starts with knowing what is really happening.</h2>
       <p>Most plants run on hard work, spreadsheets and people who remember things. That holds until a launch slips, a customer rejects a shipment or the one person who knows is on vacation.</p>
       <p>We come to the floor, measure what matters and fix it with your team.</p>
+      <nav class="where" aria-label="Where we help"><b>Where we help</b><a href="#launch">Launching new parts</a><a href="#fix">Quality problems</a><a href="#supply">Supply and stock</a><a href="#see">Seeing your numbers</a><a href="#growth">Growing the business</a></nav>
     </div>
   </section>
 
   <div id="consulting">
-    <section class="stage" data-stage="inspect">
+    <section id="launch" class="stage" data-stage="inspect">
       <div class="copy">
         <h2>Launch new parts without surprises</h2>
         <p>Get suppliers and new parts ready before the first customer order, not after the first complaint.</p>
@@ -86,10 +87,11 @@
           <li>Incoming and in-process inspection that catches what counts</li>
         </ul>
         <p class="call">Call us when a launch date is close and the paperwork, parts or suppliers are not.</p>
+        <a class="ask" href="#contact" data-interest="consulting" data-topic="launching new parts">Ask about this</a>
       </div>
     </section>
 
-    <section class="stage right" data-stage="solve">
+    <section id="fix" class="stage right" data-stage="solve">
       <div class="copy">
         <h2>Fix the problem once</h2>
         <p>A bad part is a symptom. We find the cause, take it out of the process and leave you with proof that it stayed out.</p>
@@ -99,10 +101,11 @@
           <li>Kaizen events with a number to beat</li>
         </ul>
         <p class="call">Call us when the same defect keeps coming back.</p>
+        <a class="ask" href="#contact" data-interest="consulting" data-topic="a quality problem">Ask about this</a>
       </div>
     </section>
 
-    <section class="stage" data-stage="flow">
+    <section id="supply" class="stage" data-stage="flow">
       <div class="copy">
         <h2>Get parts moving</h2>
         <p>Late suppliers, full aisles and missing parts usually share a cause. We follow the part from purchase order to dock door and clear what is in its way.</p>
@@ -112,10 +115,11 @@
           <li>Simpler processes for small and mid-size manufacturers</li>
         </ul>
         <p class="call">Call us when you have too much stock and still run out.</p>
+        <a class="ask" href="#contact" data-interest="consulting" data-topic="supply and stock">Ask about this</a>
       </div>
     </section>
 
-    <section class="stage right" data-stage="system">
+    <section id="see" class="stage right" data-stage="system">
       <div class="copy">
         <h2>See your plant on one screen</h2>
         <p>Good decisions need today's numbers. We help you choose what to track, connect it and put it where people will use it.</p>
@@ -125,6 +129,7 @@
           <li>A clear plan for software, whether it is ours or not</li>
         </ul>
         <p class="call">Call us when every meeting starts with whose number is right.</p>
+        <a class="ask" href="#contact" data-interest="consulting" data-topic="seeing our numbers">Ask about this</a>
       </div>
     </section>
 
@@ -138,9 +143,33 @@
           <li>Building processes that scale</li>
         </ul>
         <p class="call">Call us when the demand is there but your operations cannot keep up.</p>
+        <a class="ask" href="#contact" data-interest="consulting" data-topic="growing our business">Ask about this</a>
       </div>
     </section>
   </div>
+
+  <section id="work" class="light">
+    <div class="wrap">
+      <div class="intro">
+        <h2>How we work with you</h2>
+        <p>You can hire us without the Suite, and see the Suite without hiring us. Many problems need a bit of both.</p>
+      </div>
+      <ol class="steps">
+        <li><h3>See how the work is done</h3><p>We go where the work happens and listen to the people doing it.</p></li>
+        <li><h3>Agree on the number</h3><p>Scrap, downtime, lead time or launch date: one measure that matters, so we both know if it worked.</p></li>
+        <li><h3>Fix it together</h3><p>Your team is part of every change, so it is theirs when we leave.</p></li>
+        <li><h3>Make it stick</h3><p>Clear standards, the right checks and, where it helps, software that keeps watch.</p></li>
+      </ol>
+      <div class="race-card">
+        <div class="race-top">
+          <div><h3>See what one change can do</h3><p>Ten parts, four steps, one minute each. The only difference is how many parts move together.</p></div>
+          <div class="race-ctl"><div id="race-size" role="group" aria-label="Group size"><button type="button" data-size="10">Groups of 10</button><button type="button" data-size="5">Groups of 5</button></div><button type="button" class="btn small" id="race-again">Run it again</button></div>
+        </div>
+        <div id="race" aria-hidden="true"></div>
+        <p id="race-sum"></p>
+      </div>
+    </div>
+  </section>
 
   <section id="suite" class="stage suite" data-stage="suite">
     <div class="copy">
@@ -160,6 +189,7 @@
       </div>
       <div id="suite-app" class="app rise3d"></div>
       <p class="note">Simplified screens with sample data. Nothing you do here is saved or sent.</p>
+      <details class="all-mods"><summary>See all 20 modules in one list</summary><div id="all-mods"></div></details>
     </div>
   </section>
 
@@ -253,29 +283,6 @@
         <article><h3>Can it just do that for me?</h3><p><b>ProcessForge</b> lets you write simple when-this-then-that rules, with no code.</p></article>
         <article><h3>Can I just ask?</h3><p>Type a question to the <b>Suite assistant</b>. It answers from your own records and shows which ones it used.</p></article>
       </div>
-    </div>
-  </section>
-
-  <section id="work" class="light">
-    <div class="wrap">
-      <div class="intro">
-        <h2>How we work with you</h2>
-        <p>You can hire us without the Suite, and see the Suite without hiring us. Many problems need a bit of both.</p>
-      </div>
-      <ol class="steps">
-        <li><h3>See how the work is done</h3><p>We go where the work happens and listen to the people doing it.</p></li>
-        <li><h3>Agree on the number</h3><p>Scrap, downtime, lead time or launch date: one measure that matters, so we both know if it worked.</p></li>
-        <li><h3>Fix it together</h3><p>Your team is part of every change, so it is theirs when we leave.</p></li>
-        <li><h3>Make it stick</h3><p>Clear standards, the right checks and, where it helps, software that keeps watch.</p></li>
-      </ol>
-      <div class="race-card">
-        <div class="race-top">
-          <div><h3>See what one change can do</h3><p>Ten parts, four steps, one minute each. The only difference is how many parts move together.</p></div>
-          <div class="race-ctl"><div id="race-size" role="group" aria-label="Group size"><button type="button" data-size="10">Groups of 10</button><button type="button" data-size="5">Groups of 5</button></div><button type="button" class="btn small" id="race-again">Run it again</button></div>
-        </div>
-        <div id="race" aria-hidden="true"></div>
-        <p id="race-sum"></p>
-      </div>
       <div class="demo-day">
         <h3>What happens in a Suite demo</h3>
         <ul>
@@ -283,7 +290,7 @@
           <li><b>We show it in the Suite.</b> You see that job run from start to finish on sample data.</li>
           <li><b>You get a straight answer.</b> What fits your plant today, what does not yet, and what we would do first.</li>
         </ul>
-        <a class="btn" href="#contact">Book a demo</a>
+        <a class="btn" href="#contact" data-interest="demo">Book a demo</a>
       </div>
     </div>
   </section>
@@ -333,12 +340,19 @@
     <div class="wrap split">
       <h2>Common questions</h2>
       <div class="faq">
+        <h3>About the Suite</h3>
         <details open><summary>Can I buy the Suite today?</summary><p>Not off the shelf yet. We have been developing and testing it since 2024, and it is now in preview. We are showing it to manufacturers and shaping it with what they tell us. If it looks like a fit, we will talk about a pilot and what it would take.</p></details>
         <details><summary>Do I need all 20 modules?</summary><p>No. A demo starts with the two or three that match your problem. The rest is there when you want to see it.</p></details>
         <details><summary>Will it work with my machines and systems?</summary><p>The Suite is built to read barcode scanners, torque tools and machine controllers, and to exchange orders by EDI. Demos use simulated devices. Tell us what you run and we will say plainly what fits.</p></details>
+        <details><summary>Does it work on phones and handheld scanners?</summary><p>Yes. The shop floor, the warehouse and maintenance each have pages made for a phone or a handheld scanner. People scan a label with the scanner or the phone camera and the next step comes up.</p></details>
+        <details><summary>Can we bring in the data we already have?</summary><p>Yes. Most modules can import lists from Excel and export them again. Before anything is saved, you see what will be new, what will change and what is wrong.</p></details>
+        <details><summary>Who can see and change what?</summary><p>Everyone signs in once and sees only what their role allows. Sensitive steps, such as approving a purchase or paying suppliers, need a second person. Every change is recorded with who made it and when.</p></details>
+        <details><summary>How do people learn to use it?</summary><p>Each everyday task has step-by-step instructions with pictures: 118 tasks across all 20 modules, from signing in to closing the month. We also walk your team through the jobs they will do.</p></details>
+        <details><summary>Where are your servers?</summary><p>In the United States. The demo on this page runs in your own browser with made-up data, and sends us nothing. When you send a request, the emails go through a separate delivery service. Our <a href="privacy.html">privacy policy</a> explains how.</p></details>
+        <h3>About working with us</h3>
         <details><summary>We are a small shop. Is this for us?</summary><p>Yes. Small and mid-size manufacturers are who we have in mind, in consulting and in the Suite.</p></details>
         <details><summary>We are growing, but we are not a manufacturer. Can you help?</summary><p>Yes, with consulting. We find what is holding growth back, streamline how the work gets done and build processes that scale. The Suite is made for running a plant, so it may not be the right fit.</p></details>
-        <details><summary>Where are your servers?</summary><p>In the United States. The demo on this page runs in your own browser with made-up data, and sends us nothing. When you send a request, the emails go through a separate delivery service. Our <a href="privacy.html">privacy policy</a> explains how.</p></details>
+        <details><summary>Do we need the Suite to work with you?</summary><p>No. You can hire us for consulting without the Suite, and see the Suite without hiring us.</p></details>
         <details><summary>Where do you work?</summary><p>We are based in the Austin area and close to San Antonio. Demos can be done online.</p></details>
       </div>
     </div>
@@ -372,7 +386,7 @@
   <div class="wrap">
     <a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg>Orpulus</a>
     <nav aria-label="Footer">
-      <a href="#consulting">Consulting</a><a href="#suite">Suite</a><a href="#modules">Try it</a><a href="#standards">Standards</a><a href="#questions">Questions</a><a href="privacy.html">Privacy</a>
+      <a href="#consulting">Consulting</a><a href="#work">How we work</a><a href="#suite">Suite</a><a href="#modules">Try it</a><a href="#standards">Standards</a><a href="#questions">Questions</a><a href="#contact">Contact</a><a href="privacy.html">Privacy</a>
     </nav>
     <p>Austin, Texas area<br/><a href="mailto:info@orpulus.com">info@orpulus.com</a></p>
     <p class="fine">&copy; <span id="year">2026</span> Orpulus. All rights reserved.</p>
