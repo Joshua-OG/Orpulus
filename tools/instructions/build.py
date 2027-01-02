@@ -18,7 +18,7 @@ COVER = {                                        # picture: boxes to paint over 
 CROP = {'core-2': (335, 100, 905, 680)}        # only the form, without the list of users behind it
 OUT = 'img/guide'
 
-src = open(sys.argv[1], encoding='utf8').read()
+src = open(sys.argv[1], encoding='utf8').read().replace('&#194;&#183;', '·').replace('Â·', '·').replace('Order · lot or machine', 'Order, lot or machine')   # the export garbles the dots in the menus
 os.makedirs(OUT, exist_ok=True)
 for f in os.listdir(OUT): os.remove(f'{OUT}/{f}')
 known, used, dropped = {}, {}, []
