@@ -20,7 +20,7 @@ const fresh = () => ({
   line: 'run', count: 143, checks: 1, stops: 0, lost: 0,
   wo: null, part: false, spare: 3, autoWork: true,
   pts: [0.4, -0.7, 0.2, 1.1, -0.3, 0.6, -1.2, 0.1, 0.9, -0.4], lot: 'free', lot2: 'free', nc: null, why: 'bore too big', held: false, traced: false, form: null, capa: false, scrap: 2,
-  tab: 'check', meas: [null, null, null, null], pt: 0, red: null, typo: false, signal: null, tested: false, checked: 0,
+  tab: 'check', meas: [null, null, null, null], pt: 0, red: null, typo: false, signal: null, sigWhy: '', tested: false, checked: 0,
   plan: null, extra: false, fig: null, alerts: {}, told: {},
   order: 0, counted: false,
   risk: { safety: false, customer: true, tool: false }, change: 0, rev: 'C', signed: false,
@@ -50,6 +50,8 @@ const tell = (id, text) => { S.feed.unshift([id, text]); if (id !== at) news.add
 const riskScore = () => 1 + S.risk.safety * 2 + S.risk.customer + S.risk.tool;
 const riskWord = () => (riskScore() > 3 ? 'High' : riskScore() > 1 ? 'Medium' : 'Low');
 const lineOutput = () => { const rate = [30, 34, 24].map((r, i) => r * S.people.crew[i]); const low = Math.min(...rate); return { rate, low, i: rate.indexOf(low) }; };
+// Why lot 88 cannot be measured or reported right now.
+const busy = () => S.lot === 'scrap' ? note('Lot 88 was scrapped, so there is nothing left to check. Start over to try another decision.', btn('restart', 'Start over')) : S.lot === 'rework' ? note('Lot 88 is in rework. Check it again when Production is done.', go('mes')) : '';
 const blocked = () => 12 * (S.lot === 'hold') + 8 * (S.lot2 === 'hold');
 const tabs = (now, all) => `<div class="acts tabs">${all.map(([k, t]) => btn(`tab:${k}`, t, { on: now === k })).join('')}</div>`;
 
@@ -123,7 +125,7 @@ const VIEWS = {
       S.nc && row(`Problem 0117: ${S.why}`, `Decision: ${{ free: 'use as is', rework: 'rework', scrap: 'scrap' }[S.nc]}`, pill('ok', 'Closed')),
       S.capa && row('Corrective action 044', `So that “${S.why}” does not come back. Someone else checks later that it worked.`, pill('wait', 'In progress')),
       row('Problem 0112: missing label', 'Closed last week', pill('ok', 'Closed')))}
-      ${S.nc && !S.capa ? note('Decided. Now make sure it does not come back.', btn('capa', 'Open a corrective action', { main: true })) : ''}<div class="acts">${btn('report', 'Report a problem', { main: !S.nc })}</div>`;
+      ${S.nc && !S.capa ? note('Decided. Now make sure it does not come back.', btn('capa', 'Open a corrective action', { main: true })) : ''}${busy() || `<div class="acts">${btn('report', 'Report a problem', { main: !S.nc })}</div>`}`;
   },
   docs() {
     const ready = S.change === 2 && S.rev === 'C';
@@ -172,7 +174,7 @@ const VIEWS = {
     return `<h4>What matters most?</h4><div class="acts">${['price', 'delivery', 'quality'].map((c) => btn(`care:${c}`, c[0].toUpperCase() + c.slice(1), { on: S.care === c })).join('')}</div>${list(...order.map((b, i) => row(`${b[0]}${i ? '' : ', best match'}`, `$${b[1].toFixed(2)} each, ${b[2]}% on time, ${b[3]}% good parts`, S.award === b[0] ? pill('ok', 'Chosen') : btn(`award:${b[0]}`, 'Choose', { main: !i && !S.award }))))}`;
   },
   cmms() {
-    if (!S.wo) return `<h4>Work orders</h4>${list(row('Grease the Line 2 conveyor', 'Planned for Saturday, when the line is free', pill('off', 'Planned')))}${note('Nothing is broken. Stop a line in Production and watch a work order appear.', go('mes'))}`;
+    if (!S.wo) return `<h4>Work orders</h4>${list(row('Grease the Line 2 conveyor', 'Planned for Saturday, when the line is free', pill('off', 'Planned')))}${S.line === 'down' ? note('Line 1 is standing, but nobody called Maintenance yet.', go('mes')) : note('Nothing is broken. Stop a line in Production and watch a work order appear.', go('mes'))}`;
     return `<div class="top"><h4>Work order 552: Line 1 conveyor</h4>${pill(S.wo === 'done' ? 'ok' : S.wo === 'started' ? 'wait' : 'bad', { open: 'New', started: 'Jo is on it', done: 'Finished' }[S.wo])}</div>${list(
       row('Reason', 'Drive belt slipping, reported by the operator'), row('Spare part', S.part ? 'Belt taken from shelf C-11' : `Drive belt, ${S.spare} in stock`, S.wo === 'started' && !S.part ? btn('part', 'Use one belt', { main: true }) : S.part ? pill('ok', 'Issued') : ''))}
       <div class="acts">${S.wo === 'open' ? btn('start', 'Start the repair', { main: true }) : ''}${S.wo === 'started' ? btn('finish', 'Finish and restart the line', { main: S.part, off: !S.part }) : ''}${S.wo === 'done' ? go('dashboard', 'See the result in Command') : ''}</div>`;
@@ -220,7 +222,8 @@ const VIEWS = {
 /* ── Process control, one screen per tab ────────────────────── */
 const SPC = {
   check() {
-    if (S.nc === 'open') return note('This part is outside its limits. The lot and the line are on hold until Quality decides.', go('qms'));
+    if (S.nc === 'open') return note(`Problem 0117 is open${S.lot === 'hold' ? ', and lot 88 is on hold' : ''}. Quality has to decide before you go on.`, go('qms'));
+    if (busy()) return busy();
     const all = S.meas.every((v) => v != null), [name, , lo, hi] = POINTS[S.pt], far = S.red != null && Math.abs(S.red - POINTS[S.pt][1]) > POINTS[S.pt][1] * 0.1;
     return `<div class="check"><svg class="drawing" viewBox="0 0 440 200" aria-hidden="true">
         <g fill="#263149" stroke="#a3b0c4" stroke-width="2"><rect x="50" y="40" width="120" height="120" rx="14"/><circle cx="110" cy="100" r="42" fill="#1a2332"/><circle cx="110" cy="100" r="24" fill="#0d1117"/>${[[68, 58], [152, 58], [68, 142], [152, 142]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#0d1117"/>`).join('')}<path d="M280 40h22v36h56V52h22v96h-22v-24h-56v36h-22z"/></g>
@@ -241,7 +244,7 @@ const SPC = {
         <text x="42" y="${y(3) - 6}">Upper limit</text><text x="42" y="${y(-3) + 16}">Lower limit</text>
         <polyline points="${S.pts.map((v, i) => `${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="#818cf8" stroke-width="2"/>
         ${S.pts.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="${Math.abs(v) > 3 ? 7 : 4.5}" fill="${Math.abs(v) > 3 ? '#f43f5e' : '#818cf8'}" stroke="#0d1117" stroke-width="2"/>`).join('')}</svg>
-      ${S.signal === 'open' ? `<p><b>What happened:</b> ${S.why}. One measurement is beyond its limit, so look for the cause.</p><p class="ask">What caused it?</p><div class="acts">${['Worn drill', 'Wrong setup', 'Dirt on the fixture'].map((c) => btn(`cause:${c}`, c)).join('')}</div>`
+      ${S.signal === 'open' ? `<p><b>What happened:</b> ${S.sigWhy}. One measurement is beyond its limit, so look for the cause.</p><p class="ask">What caused it?</p><div class="acts">${['Worn drill', 'Wrong setup', 'Dirt on the fixture'].map((c) => btn(`cause:${c}`, c)).join('')}</div>`
         : S.signal ? note(`Answered. Cause: ${S.signal.toLowerCase()}.`, S.nc === 'open' ? go('qms') : '') : note('Points between the two lines are normal, even if they go up and down.', btn('tab:check', 'Measure a part'))}`;
   },
   release() {
@@ -257,7 +260,7 @@ function figure(k) {
   return `<div class="figure"><svg class="plot" viewBox="0 0 530 158" role="img" aria-label="${name}: ${all.map((v, i) => `${days[i]} ${v}${unit}`).join(', ')}. Target ${target}${unit}.">
       <path d="M20 ${y(target)}H500" stroke="#a3b0c4" stroke-width="1.5" stroke-dasharray="6 4"/><text x="500" y="${y(target) - 6}" text-anchor="end">Target ${target}${unit}</text>
       <polyline points="${all.map((v, i) => `${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="#818cf8" stroke-width="2.5"/>${all.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="#818cf8"/><text x="${x(i)}" y="${y(v) - 11}" text-anchor="middle">${v}</text><text x="${x(i)}" y="154" text-anchor="middle">${days[i]}</text>`).join('')}</svg>
-    ${note(`<b>What moved it:</b> ${moved}`, btn(`alert:${k}`, S.alerts[k] ? 'You will be told' : `Tell me when it ${high ? 'falls below' : 'goes above'} ${target}${unit}`, { on: !!S.alerts[k] }))}</div>`;
+    ${note(`<b>What moved it:</b> ${moved}`, btn(`alert:${k}`, S.alerts[k] ? 'You will be told' : `Tell me when it ${missed(k) ? (high ? 'reaches' : 'is back to') : high ? 'falls below' : 'goes above'} ${target}${unit}`, { on: !!S.alerts[k] }))}</div>`;
 }
 
 /* ── The module's own menu, as in the Suite ─────────────────── */
@@ -331,6 +334,7 @@ const ACTIONS = {
   start() { S.wo = 'started'; tell('mes', 'Jo is on the way to Line 1.'); },
   part() { S.part = true; S.spare = Math.max(0, S.spare - 1); tell('wms', `One drive belt issued, ${S.spare} left.`); tell('erp', 'Purchase request drafted for new belts.'); if (!S.spare) S.spare = 3; },
   finish() { S.wo = 'done'; S.line = S.held ? 'hold' : 'run'; S.lost += 12; tell('mes', S.line === 'run' ? 'Line 1 is running again.' : 'Repaired, but still on hold for Quality.'); tell('data', '12 minutes of lost time recorded.'); },
+  restart() { begin(tour?.id ?? null); },
   tab(k) { S.tab = k; },
   pick(i) { S.pt = +i; S.meas[S.pt] = null; S.red = null; S.typo = false; },
   value(v) {
@@ -350,7 +354,7 @@ const ACTIONS = {
     if (S.red == null) return;
     const [name, size] = POINTS[S.pt]; if (S.pt === 0) chartPoint(S.red);
     problem(`${name.toLowerCase()} too ${S.red > size ? 'big' : 'small'}`, true, true);
-    S.signal = 'open'; S.red = null; S.meas = [null, null, null, null]; S.pt = 0;
+    S.signal = 'open'; S.sigWhy = S.why; S.red = null; S.meas = [null, null, null, null]; S.pt = 0;
   },
   cause(c) { S.signal = c; tell('qms', `Cause added to problem 0117: ${c.toLowerCase()}.`); if (c === 'Worn drill') tell('cmms', 'Change the drill on Line 1 at the next break.'); },
   test() { S.tested = true; tell('wms', 'Leak test passed for lot 88.'); },
@@ -400,7 +404,7 @@ const TOURS = {
     ['stop', 'You run Line 1 and the conveyor stops. Press “Report a stop”.'], ['open:cmms', 'Maintenance already knows. Open Maintenance.'], ['start', 'You are Jo, the technician. Start the repair.'],
     ['part', 'The belt is worn. Take a new one from stock.'], ['finish', 'Belt fitted. Restart the line.'], ['open:dashboard', 'Now see what the plant manager sees. Open Command.'], ['ask:line', 'Ask how Line 1 is doing.']] },
   bad: { name: 'A bad part turns up', from: 'spc', end: 'Found, blocked, reworked. The bad parts never reached a customer.', steps: [
-    ['gauge:bad', 'You are measuring a part. Read the gauge on a bad one.'], ['confirm', 'The bore is too big. Confirm it.'], ['open:wms', 'The parts are already blocked. Look in Warehouse.'], ['open:qms', 'Someone has to decide. Open Quality.'],
+    ['gauge:bad', 'You are measuring a part. Read the gauge on a bad one.'], ['confirm', 'It is outside its limits. Confirm it.'], ['open:wms', 'The parts are already blocked. Look in Warehouse.'], ['open:qms', 'Someone has to decide. Open Quality.'],
     ['extend', 'Could other parts be bad too? Trace them.'], ['holdmore', 'Lot 89 came off the same machine. Put it on hold too.'], ['decide:rework', 'Send all 20 parts to rework.'], ['open:mes', 'The line runs again. Open Production.'], ['reworked', 'Finish the rework, and the parts are good to use.']] },
   order: { name: 'An order comes in', from: 'edi', end: 'Shipped, from first message to last, without retyping a thing.', steps: [
     ['receive', 'Your customer sends an order. Receive it.'], ['open:erp', 'It is now in Orders. Go there.'], ['job', 'Accept the order.'], ['open:plan', 'Planning has a new job. Open it.'], ['release', 'Send the job to production.'], ['open:mes', 'Off to the shop floor. Open Production.'], ['build', 'Build the order.'], ['open:wms', 'Open Warehouse to pack it.'], ['pack', 'Pack it and print the label.'], ['open:edi', 'Back to Customer data.'], ['notice', 'Tell your customer it is on the way.']] },
@@ -410,17 +414,28 @@ const TOURS = {
 const icon = (id) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${byId[id].icon}"/></svg>`;
 const $ = (s) => box.querySelector(s);
 
-function guideBar() {
+// Something the visitor did is in the way of the next step: what to press first, and why.
+function detour(want) {
+  if (!want || want.startsWith('open:') || $(`.view [data-do="${want}"]`)) return null;
+  const step = (id, act, why) => [at === id && $(`.view [data-do="${act}"]`) ? act : `open:${id}`, why];
+  if (S.form && at === 'qms') return ['cancel', 'First close this report.'];
+  if (['stop', 'build', 'reworked', 'start', 'part', 'finish'].includes(want) && S.line === 'down') return !S.wo || S.wo === 'done' ? step('mes', 'callhelp', 'First call Maintenance to Line 1.') : want === 'build' || want === 'reworked' ? step('cmms', S.wo === 'open' ? 'start' : S.part ? 'finish' : 'part', 'First get Line 1 running again.') : null;
+  if ((S.line === 'hold' && ['stop', 'build', 'finish'].includes(want)) || (want === 'pack' && blocked())) return step('qms', 'decide:rework', 'First Quality has to decide about the parts on hold.');
+  if (want === 'gauge:bad' && (S.lot === 'rework')) return step('mes', 'reworked', 'First finish the rework.');
+  if (want === 'gauge:bad' && S.lot === 'scrap') return ['restart', 'Lot 88 is scrapped. Start over to begin this story again.'];
+  return null;
+}
+let lastGuide = '', lastFeed = '';
+function guideBar(why) {
   if (!tour) return `<p><b>New here?</b> Follow a short story, or just click around.</p><div class="acts">${Object.entries(TOURS).map(([k, t]) => `<button type="button" data-tour="${k}">${t.name}</button>`).join('')}</div>`;
   const t = TOURS[tour.id], done = tour.i >= t.steps.length;
-  return `<p><b>${done ? 'Done' : `Step ${tour.i + 1} of ${t.steps.length}`}</b> ${done ? t.end : t.steps[tour.i][1]}</p><div class="acts"><button type="button" data-tour="">${done ? 'Try something else' : 'Leave the story'}</button></div>`;
+  return `<p><b>${done ? 'Done' : `Step ${tour.i + 1} of ${t.steps.length}`}</b> ${done ? tour.end ?? t.end : why ?? t.steps[tour.i][1]}</p><div class="acts"><button type="button" data-tour="">${done ? 'Try something else' : 'Leave the story'}</button></div>`;
 }
 function draw(moved) {
   const m = byId[at], on = box.contains(document.activeElement) && document.activeElement, key = on && on.dataset.do, typing = on && on.id === 'suite-value', inPanel = on && $('.panel').contains(on);
   const reached = S.count >= TARGET;
   $('.goal').innerHTML = `<span>Today's goal</span><i><b style="width:${Math.min(100, (S.count / TARGET) * 100)}%"></b></i><span><b>${S.count} of ${TARGET} parts</b>${reached ? ', reached' : S.line === 'run' ? '' : ', waiting for Line 1'}</span>`;
   $('.goal').classList.toggle('held', S.line !== 'run' && !reached);
-  $('.guide').innerHTML = guideBar();
   $('.guide').classList.toggle('on', !!tour);
   for (const b of box.querySelectorAll('.nav button')) {
     const id = b.dataset.do.slice(5), fresh = news.has(id);
@@ -436,12 +451,17 @@ function draw(moved) {
   const s = $('.view');
   s.innerHTML = VIEWS[at]();
   if (moved && !reduced) { s.classList.remove('swap'); void s.offsetWidth; s.classList.add('swap'); }
-  $('.feed ol').innerHTML = S.feed.length ? S.feed.slice(0, 5).map(([id, text]) => `<li><button type="button" data-do="open:${id}">${icon(id)}<span><b>${byId[id].name}</b>${text}</span></button></li>`).join('') : '<li class="none">Nothing yet. Press a button in a module and watch who hears about it.</li>';
+  const feed = S.feed.length ? S.feed.slice(0, 5).map(([id, text]) => `<li><button type="button" data-do="open:${id}">${icon(id)}<span><b>${byId[id].name}</b>${text}</span></button></li>`).join('') : '<li class="none">Nothing yet. Press a button in a module and watch who hears about it.</li>';
+  if (feed !== lastFeed) { $('.feed ol').innerHTML = feed; lastFeed = feed; }
   $('.does ul').innerHTML = m.does.map((d) => `<li>${d}</li>`).join('');
   box.querySelectorAll('.next').forEach((e) => e.classList.remove('next'));
   let want = tour && TOURS[tour.id].steps[tour.i]?.[0];
-  const before = want && !want.startsWith('open:') && !$(`.view [data-do="${want}"]`) && TOURS[tour.id].steps.slice(0, tour.i).map((x) => x[0]).filter((x) => !x.startsWith('open:') && $(`.view [data-do="${x}"]`)).pop();
-  if (before) want = before;                       // a step was undone: do it again
+  const way = tour && detour(want), bar = guideBar(way?.[1]);
+  if (bar !== lastGuide || !$('.guide p')) { $('.guide').innerHTML = bar; lastGuide = bar; }        // unchanged text is not read out again
+  $('.guide .phone-only')?.remove();
+  const before = !way && want && !want.startsWith('open:') && !$(`.view [data-do="${want}"]`) && TOURS[tour.id].steps.slice(0, tour.i).map((x) => x[0]).filter((x) => !x.startsWith('open:') && $(`.view [data-do="${x}"]`)).pop();
+  if (way) want = way[0];
+  else if (before) want = before;                       // a step was undone: do it again
   else if (want && !want.startsWith('open:') && !$(`.view [data-do="${want}"]`)) {
     // The visitor wandered off: point back to the module this step is in.
     const { steps, from } = TOURS[tour.id];
@@ -464,12 +484,19 @@ function act(what) {
   const from = at; mark = null;
   if (name === 'rec') { const [, , id, point, set] = RECORDS[arg]; set?.(); mark = point; at = id; what = `open:${id}`; name = 'open'; news.delete(at); panel = null; }
   else if (name === 'open') { at = arg; news.delete(at); panel = null; if (arg === 'spc') S.tab = S.nc === 'open' ? 'chart' : 'check'; } else ACTIONS[name](arg);
-  for (const k in S.alerts) { const now = missed(k); if (S.alerts[k] && now && !S.told[k]) tell('dashboard', `You asked to be told: ${FIGS[k]()[0].toLowerCase()} is now ${FIGS[k]()[2]}${FIGS[k]()[3]}.`); S.told[k] = now; }
+  for (const k in S.alerts) { const now = missed(k); if (S.alerts[k] && now !== S.told[k]) tell('dashboard', `You asked to be told: ${FIGS[k]()[0].toLowerCase()} is now ${FIGS[k]()[2]}${FIGS[k]()[3]}.`); S.told[k] = now; }
+  if (name === 'restart') return;
   if (tour) {
     const steps = TOURS[tour.id].steps, fits = (w) => w === what || (w?.startsWith('decide:') && name === 'decide');
     const i = fits(steps[tour.i]?.[0]) ? tour.i : SURE.test(name) ? steps.findIndex(([w], k) => k > tour.i && fits(w)) : -1;
     if (i >= 0) tour.i = i + 1;
-    if (tour.id === 'bad' && name === 'decide' && arg !== 'rework') tour.i = steps.length;      // nothing left to rework
+    if (tour.id === 'bad' && name === 'decide' && arg !== 'rework') { tour.i = steps.length; tour.end = arg === 'scrap' ? 'The bad parts were scrapped. None of them reached a customer.' : 'You decided to use the parts as they are, and that decision is on record.'; }
+    if (tour.id === 'bad') {                                   // steps whose work is already done
+      if (tour.i === 4 && S.nc === 'open' && S.traced) tour.i = 5;
+      if (tour.i === 5 && S.lot2 === 'hold') tour.i = 6;
+      if (tour.i >= 2 && tour.i <= 6 && S.nc !== 'open') tour.i = S.nc === 'rework' ? 7 : steps.length;
+    }
+    if (tour?.id === 'bad' && name === 'create') tour.i = S.lot === 'hold' ? 2 : 3;                // reported by hand instead of measured
   }
   if (at !== from) menu = null;
   draw(at !== from);
@@ -485,7 +512,7 @@ export function startApp(el, opts) {
   box = el; reduced = opts.reduced;
   box.innerHTML = `<div class="app-bar"><svg aria-hidden="true"><use href="#mark"/></svg><b>Orpulus</b><span class="full">Manufacturing Suite</span>
       <button type="button" class="find" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l5 5"/></svg><span>Search or jump to…</span><kbd>Ctrl K</kbd></button>
-      <span class="live">Live</span><button type="button" class="in-box" aria-expanded="false">Inbox</button><button type="button" class="theme">Dark</button><button type="button" class="again">Start over</button><span class="clock"></span></div>
+      <span class="on-air">Live</span><button type="button" class="in-box" aria-expanded="false">Inbox</button><button type="button" class="theme" aria-label="Dark mode">Dark</button><button type="button" class="again">Start over</button><span class="clock"></span></div>
     <div class="goal"></div>
     <div class="panel" tabindex="-1" hidden></div>
     <div class="guide" aria-live="polite"></div>
@@ -504,7 +531,7 @@ export function startApp(el, opts) {
       const img = $('.shot img'); img.src = `img/guide/${MENUS[at].pic}.jpg`; img.alt = `The ${byId[at].name} module in the real Suite`;
       $('#shot-title').textContent = `${byId[at].name} in the real Suite`; $('.shot').showModal();
     } else if (b.classList.contains('shut')) $('.shot').close();
-    else if (b.classList.contains('theme')) { const dark = box.classList.toggle('dark-ui'); b.textContent = dark ? 'Light' : 'Dark'; }
+    else if (b.classList.contains('theme')) { const dark = box.classList.toggle('dark-ui'); b.textContent = dark ? 'Light' : 'Dark'; b.setAttribute('aria-label', dark ? 'Light mode' : 'Dark mode'); }
     else if (b.dataset.menu) { const n = b.dataset.menu; menu = menu === n ? null : n; menuBar(); $(`.menu-bar [data-menu="${n}"]`).focus(); }
     else if (b.classList.contains('find')) openPanel('search');
     else if (b.classList.contains('in-box')) openPanel('inbox');
@@ -521,6 +548,7 @@ export function startApp(el, opts) {
   // Ctrl K works like in the Suite, but only while the demo fills most of the screen.
   addEventListener('keydown', (e) => {
     if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'k') return;
+    if ($('.shot').open) return;
     const r = box.getBoundingClientRect(); if (Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) < innerHeight * 0.5) return;
     e.preventDefault(); if (panel !== 'search') openPanel('search'); else $('#suite-find').focus();
   });
