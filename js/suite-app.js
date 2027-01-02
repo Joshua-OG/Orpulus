@@ -25,6 +25,7 @@ const fresh = () => ({
   bids: false, care: 'price', award: null,
   skills: { sam: [2, 1, 2], alex: [2, 0, 1], jo: [1, 2, 0] }, who: 'sam', off: 0,
   tasks: [['Drawing approved', 2, true], ['Supplier parts approved', 5, false], ['Operators trained', 3, false], ['Trial run finished', 4, false]],
+  wrong: false, po: 0, trace: null,
   ask: null, measure: 'output', bar: null, access: 0, end: 90,
   people: { crew: [2, 1, 2] }, feed: [],
 });
@@ -63,8 +64,9 @@ const VIEWS = {
     if (S.line === 'hold') return `<div class="top"><h4>Station 20, Line 1</h4>${linePill()}</div>${note('A bad measurement put this line on hold. Quality has to decide first.', go('qms'))}`;
     return `<div class="top"><h4>Station 20, Line 1</h4>${linePill()}</div>
       <ol class="checks">${checks.map((c, i) => `<li class="${i < S.checks ? 'done' : ''}"><span>${c}</span>${i < S.checks ? pill('ok', 'Passed') : i === S.checks ? btn('check', i === 3 ? 'Pass and finish part' : 'Do this step', { main: true }) : pill('off', 'Next')}</li>`).join('')}</ol>
+      ${S.wrong ? `<div class="say alarm"><p><b>Wrong part.</b> This label belongs to another part, so nothing was booked. Take it away and scan the right one.</p></div>` : ''}
       <div class="meter"><span>Parts today</span><i><b style="width:${Math.min(100, (S.count / TARGET) * 100)}%"></b></i><span>${S.count} of ${TARGET}</span></div>
-      <div class="acts">${S.order === 3 ? btn('build', 'Build order 1048', { main: true }) : ''}${btn('stop', 'Report a stop')}</div>
+      <div class="acts">${S.order === 3 ? btn('build', 'Build order 1048', { main: true }) : ''}${btn('wrong', 'Scan a wrong part')}${btn('stop', 'Report a stop')}</div>
       <p class="tiny">Work instruction: revision ${S.rev}</p>`;
   },
   spc() {
@@ -114,6 +116,8 @@ const VIEWS = {
     return `<h4>Customer orders</h4>${list(
       S.order >= 1 && row('Order 1048', '24 valve assemblies, due Friday', S.order === 1 ? btn('job', 'Accept and plan it', { main: true }) : pill(S.order === 6 ? 'ok' : 'wait', ['', '', 'Planned', 'In production', 'Built', 'Packed', 'Shipped'][S.order])),
       row('Order 1044', '60 housings, due next week', pill('wait', 'Planned')), row('Order 1041', '96 valve bodies, due Thursday', pill('wait', 'In production')))}
+      <h4>Purchase approvals</h4>${list(row('Purchase order 2210', '40 drive belts, $5,600. Above the limit, and you made this order.', S.po === 1 ? pill('ok', 'Approved by Finance') : pill('wait', 'Waiting')))}
+      ${S.po === 1 ? '' : S.po === 'self' ? note('Not allowed. The person who made an order cannot approve it.', btn('po:other', 'Ask Finance to approve', { main: true })) : `<div class="acts">${btn('po:self', 'Approve it myself')}${btn('po:other', 'Ask Finance to approve')}</div>`}
       ${S.order === 0 ? note('Orders can arrive by themselves from your customer\'s system.', go('edi')) : ''}
       ${S.spare < 3 ? note(`Spare belts are down to ${S.spare}. A purchase request was drafted for you.`) : ''}`;
   },
@@ -125,7 +129,7 @@ const VIEWS = {
       ${S.order === 4 ? note(blocked ? 'Order 1048 is built, but part of its stock is blocked. Quality has to decide first.' : 'Order 1048 is built and ready to pack.', blocked ? go('qms') : btn('pack', 'Pack and label order 1048', { main: true })) : S.order === 5 ? note('Order 1048 is packed. Tell the customer it is coming.', go('edi')) : blocked ? note('Nobody can pick lot 88 while it is blocked.', go('qms')) : ''}`;
   },
   edi() {
-    return `<h4>Messages with your customer</h4>${list(
+    return `<h4>Messages with your customer</h4><p class="tiny">Practice mode: nothing is sent to a real customer or supplier until you switch that on.</p>${list(
       S.order >= 6 && row('Shipping notice 1048', 'Sent, matches the pallet label', pill('ok', 'Delivered')), S.order >= 2 && row('Order confirmation 1048', 'Sent when the order was accepted', pill('ok', 'Delivered')),
       S.order >= 1 && row('Purchase order 1048', '24 valve assemblies, due Friday', pill('ok', 'Received')), row('Forecast, next 8 weeks', 'Received this morning', pill('ok', 'Received')))}
       ${S.order === 0 ? `<div class="acts">${btn('receive', 'Receive a customer order', { main: true })}</div>` : S.order === 1 ? note('Order 1048 is waiting to be accepted.', go('erp')) : S.order === 5 ? `<div class="acts">${btn('notice', 'Send the shipping notice', { main: true })}</div>` : ''}`;
@@ -172,7 +176,8 @@ const VIEWS = {
   },
   hub() {
     const inbox = [S.change === 1 && row('Approve change 031', `New seal supplier, ${riskWord().toLowerCase()} risk`, btn('approve', 'Approve', { main: true })), S.access === 0 && row('Access request', 'Dana would like to use Warehouse', go('core', 'Review')), S.off === 0 && row('Day off', 'Sam asked for Friday', go('hr', 'Review'))].filter(Boolean);
-    return `<h4>Your inbox</h4>${inbox.length ? list(...inbox) : note('Nothing is waiting for you.')}<h4>A rule you can switch</h4>${list(row('When a line stops, open a work order', S.autoWork ? 'On: Maintenance hears about it at once' : 'Off: someone has to call', btn('rule', S.autoWork ? 'On' : 'Off', { on: S.autoWork })))}`;
+    return `<h4>Your inbox</h4>${inbox.length ? list(...inbox) : note('Nothing is waiting for you.')}<h4>A rule you can switch</h4>${list(row('When a line stops, open a work order', S.autoWork ? 'On: Maintenance hears about it at once' : 'Off: someone has to call', btn('rule', S.autoWork ? 'On' : 'Off', { on: S.autoWork })))}
+      <h4>Follow an order, a lot or a machine</h4><div class="acts">${Object.entries(TRACE).map(([k, [name]]) => btn(`trace:${k}`, name, { on: S.trace === k })).join('')}</div>${S.trace ? timeline(S.trace) : ''}`;
   },
   core() {
     return `<h4>Access requests</h4>${list(row('Dana, new warehouse lead', S.access ? `Can use Warehouse for ${S.end} days` : 'Asks for: Warehouse', S.access ? pill('ok', 'Approved') : pill('wait', 'Waiting')))}
@@ -180,9 +185,17 @@ const VIEWS = {
   },
 };
 
+// One time line across all modules, from the same messages as "Who heard about it".
+const TRACE = { order: ['Order 1048', /1048/], lot: ['Lot 88', /lot 88|problem 0117|scrapped parts/i], line: ['Line 1', /line 1|work order 552|lost time/i] };
+function timeline(k) {
+  const [name, match] = TRACE[k], hits = S.feed.filter(([, text]) => match.test(text)).reverse();
+  return hits.length ? `<ol class="line">${hits.map(([id, text]) => `<li><b>${byId[id].name}</b><span>${text}</span>${go(id, 'Open')}</li>`).join('')}</ol>` : note(`Nothing has happened to ${name} yet. Follow one of the stories at the top, then come back.`);
+}
+
 /* ── What the buttons do ────────────────────────────────────── */
 const ACTIONS = {
-  check() { if (++S.checks > 3) { S.checks = 0; S.count++; tell('mes', `Part finished. That makes ${S.count} today.`); } },
+  wrong() { S.wrong = true; },
+  check() { S.wrong = false; if (++S.checks > 3) { S.checks = 0; S.count++; tell('mes', `Part finished. That makes ${S.count} today.`); } },
   stop() { S.line = 'down'; S.stops++; S.part = false; tell('dashboard', 'Line 1 shows as stopped.'); if (S.autoWork) ACTIONS.callhelp(); else { S.wo = null; tell('hub', 'The rule is off, so nobody was called.'); } },
   callhelp() { S.wo = 'open'; tell('cmms', 'Work order 552 opened for the Line 1 conveyor.'); },
   start() { S.wo = 'started'; tell('mes', 'Jo is on the way to Line 1.'); },
@@ -191,8 +204,10 @@ const ACTIONS = {
   good() { S.pts.push([0.3, -0.8, 1.2, -0.2, 0.7, -1.1][S.pts.length % 6]); if (S.pts.length > 16) S.pts.shift(); },
   bad() { if (S.nc === 'open') return; S.pts.push(3.9); if (S.pts.length > 16) S.pts.shift(); S.nc = 'open'; S.lot = 'hold'; if (S.line === 'run') S.line = 'hold'; tell('mes', 'Line 1 is on hold.'); tell('wms', 'Lot 88 is blocked, 12 parts.'); tell('qms', 'Problem 0117 opened with the chart attached.'); },
   decide(how) { S.nc = how; S.lot = how; S.pts.push(0.2); if (S.pts.length > 16) S.pts.shift(); if (how === 'scrap') { S.scrap += 12; tell('data', '12 scrapped parts recorded.'); } if (S.line === 'hold') S.line = 'run'; tell('wms', { free: 'Lot 88 is free to use again.', rework: 'Lot 88 moved to rework.', scrap: 'Lot 88 taken out of stock.' }[how]); tell('mes', 'Line 1 may run again.'); },
+  po(who) { if (who === 'self') S.po = 'self'; else { S.po = 1; tell('wms', 'A delivery of 40 drive belts is expected.'); tell('dashboard', 'Purchase order 2210 was approved by a second person.'); } },
+  trace(k) { S.trace = k; },
   receive() { S.order = 1; tell('erp', 'New customer order 1048.'); },
-  job() { S.order = 2; tell('plan', 'Job 1048 is ready to plan.'); tell('edi', 'Order confirmation sent to the customer.'); },
+  job() { S.order = 2; tell('plan', 'Job 1048 is ready to plan.'); tell('edi', 'Order confirmation 1048 sent to the customer.'); },
   release() { S.order = 3; tell('mes', 'Job 1048 is waiting at Line 1.'); },
   build() { S.order = 4; S.count += 24; tell('wms', '24 valve assemblies are ready to pack.'); tell('dashboard', `Parts today went up to ${S.count}.`); },
   pack() { S.order = 5; tell('edi', 'Pallet label printed. The shipping notice is ready.'); },
@@ -205,7 +220,7 @@ const ACTIONS = {
   sign() { S.signed = true; tell('skills', 'Your sign-off is on record.'); },
   idea(i) { const x = S.ideas[i]; x[1]++; if (x[1] === 2) tell('dashboard', `An idea now saves ${x[2]} minutes a day.`); },
   bids() { S.bids = true; }, care(c) { S.care = c; },
-  award(s) { S.award = s; tell('erp', `Purchase order drafted for ${s}.`); if (!S.change) tell('moc', 'A new supplier needs a change review.'); },
+  award(s) { S.award = s; tell('dashboard', `${s} was chosen for the seal kits.`); if (!S.change) tell('moc', 'A new supplier needs a change review.'); },
   less(i) { S.people.crew[i]--; }, more(i) { S.people.crew[i]++; },
   skill(k) { const [p, i] = k.split('.'); S.skills[p][i] = (S.skills[p][i] + 1) % 3; if (S.skills[p][i] === 2) tell('mes', `${PEOPLE[p].name} can now sign in at this station.`); },
   who(k) { S.who = k; }, off() { S.off = 2; tell('skills', 'Sam is off on Friday. Coverage checked.'); },

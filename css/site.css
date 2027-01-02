@@ -169,6 +169,11 @@ main, footer { position: relative; z-index: 1; }
 .pill.bad::before { background: var(--bad); border-radius: 2px; }
 .say { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 14px 16px; border-radius: 10px; background: var(--raised); }
 .say p { flex: 1 1 240px; }
+.say.alarm { background: #3a1020; box-shadow: inset 4px 0 var(--bad); }
+.view .line { display: grid; gap: 0; margin-top: 4px; border-left: 2px solid var(--accent); }
+.view .line li { display: grid; grid-template-columns: minmax(0, 9em) minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 8px 0 8px 16px; }
+.view .line b { font-weight: 600; }
+@media (max-width: 560px) { .view .line li { grid-template-columns: minmax(0, 1fr) auto; } .view .line b { grid-column: 1 / -1; } }
 .checks { display: grid; gap: 6px; }
 .checks li, .rows, .board article, .say { box-shadow: inset 0 1px rgba(255, 255, 255, .05); }
 .checks li { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 56px; padding: 6px 14px; border-radius: 8px; background: rgba(255, 255, 255, .045); }
