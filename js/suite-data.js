@@ -49,7 +49,7 @@ export const MODULES = [
     does: ['Receive orders and send confirmations', 'Send shipping notices that match the pallet label', 'See every message, and fix the ones that failed'] },
   { id: 'sourcing', area: 'move', name: 'SupplyIQ', abbr: 'Sourcing', icon: 'M12 3v18M5 7h14M5 7l-3 7h6zM19 7l-3 7h6zM8 21h8',
     line: 'Pick suppliers on facts, and spot risk early.',
-    does: ['Run quote requests with sealed bids', 'Score suppliers on delivery and quality', 'Give suppliers their own portal'] },
+    does: ['Run quote requests with sealed bids', 'Score suppliers on delivery and quality', 'Keep contracts, with a reminder before they end'] },
 
   { id: 'cmms', area: 'people', name: 'Maintenance', abbr: 'CMMS', icon: 'M14.5 6.5a4 4 0 0 1 5-3l-2.5 2.5 1 2 2 1 2.5-2.5a4 4 0 0 1-5.5 5L8 20.5a2.1 2.1 0 0 1-3-3l9-8.5a4 4 0 0 1 .5-2.5z',
     line: 'Fix it faster, and stop it breaking next time.',
@@ -72,7 +72,7 @@ export const MODULES = [
     does: ['History from every module in one place', 'Build your own charts and tables', 'Trace a number back to its source'] },
   { id: 'hub', area: 'connect', name: 'Hub', icon: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 9V4M12 20v-5M9.4 13.5l-4.4 2.5M19 8l-4.4 2.5M9.4 10.5L5 8M19 16l-4.4-2.5',
     line: 'When something happens in one module, the others know.',
-    does: ['One inbox for approvals, tasks and alerts', 'Set your own rules, with no code', 'Chat next to the work it is about'] },
+    does: ['One inbox for approvals, tasks and alerts', 'Set your own rules, with no code', 'Follow any order, lot or machine on one time line'] },
   { id: 'core', area: 'connect', name: 'Access', icon: 'M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11M12 15v2.5',
     line: 'One sign-in, and people see only what they should.',
     does: ['Ask for access, and the owner approves it', 'Set an end date, with a reminder before it', 'A record of who changed what'] },
@@ -83,8 +83,9 @@ export const byId = Object.fromEntries(MODULES.map((m) => [m.id, m]));
 // Everyday jobs that cross the modules, told step by step.
 // Each step: [module, what happens, place on the plant map, what travels there].
 export const FLOWS = [
-  { id: 'ship', name: 'Order to delivery', lead: 'A customer order arrives and leaves as a labeled pallet, without anyone typing it twice.',
-    steps: [['edi', 'The order comes in from your customer', 'customer', 'note'], ['erp', 'It is checked and becomes a job', 'office', 'note'], ['mes', 'The line builds it, counting as it goes', 'line', 'note'], ['wms', 'It is picked, packed and labeled', 'shipping', 'box'], ['edi', 'Your customer gets the shipping notice', 'customer', 'box']] },
+  // The full flow, in the same ten steps as the Suite's work instructions.
+  { id: 'ship', name: 'Order to payment', lead: 'One customer order runs through ten steps and nine modules, and nobody types it twice.',
+    steps: [['edi', 'The order comes in from your customer', 'customer', 'note'], ['plan', 'The work is planned around machines and material', 'office', 'note'], ['erp', 'What is missing is ordered', 'supplier', 'note'], ['wms', 'The goods are received by scan', 'receiving', 'box'], ['qms', 'The delivery is inspected before anyone uses it', 'quality', 'box'], ['wms', 'Material is brought to the line', 'line', 'box'], ['mes', 'The parts are made, step by step', 'line', 'note'], ['spc', 'Every measurement is checked as it is taken', 'quality', 'note'], ['wms', 'The order is picked, packed and shipped', 'shipping', 'box'], ['erp', 'The invoice goes out and the payment is matched', 'customer', 'note']] },
   { id: 'repair', name: 'Breakdown to repair', lead: 'A stopped machine calls for help by itself, and the clock runs until it is back.',
     steps: [['mes', 'The operator reports the stop and the reason', 'line', 'note'], ['cmms', 'A work order opens for the technician', 'maintenance', 'note'], ['wms', 'The spare part is issued', 'warehouse', 'person'], ['cmms', 'The fix is made and recorded', 'line', 'person'], ['mes', 'The line restarts and downtime is closed', 'line', 'note']] },
   { id: 'hold', name: 'Early warning to hold', lead: 'A drifting process is caught, and suspect parts cannot slip through to a customer.',

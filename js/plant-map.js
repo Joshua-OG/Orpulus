@@ -87,6 +87,7 @@ export function startMap({ icon, reduced }) {
     panel.setAttribute('aria-labelledby', `tab-${id}`);
     lead.textContent = flow.lead;
     steps.innerHTML = flow.steps.map(([m, text], i) => `<li><button type="button" data-step="${i}"><span class="node">${icon(m)}</span><span><b>${byId[m].name}</b>${text}</span></button></li>`).join('');
+    steps.classList.toggle('long', flow.steps.length > 6);
     mark(); moveTo(0);
   }
   tabs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(b.dataset.id); });

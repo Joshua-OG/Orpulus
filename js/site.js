@@ -42,6 +42,27 @@ addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimatio
 addEventListener('resize', onScroll);
 onScroll();
 
+/* ── Links inside the page ──────────────────────────────────── */
+// A link to one of the tall 3D sections lands on its text, not on the empty
+// space above it. Links that say what the visitor wants also fill in the form.
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || a.hash.length < 2) return;
+  const form = $('#demo-form');
+  if (a.dataset.interest) form.elements.interest.value = a.dataset.interest;
+  if (a.dataset.topic && !form.elements.message.value.trim()) form.elements.message.value = `We would like to talk about ${a.dataset.topic}. `;
+  const target = $(a.hash), stage = target?.matches('.stage') ? target : target?.firstElementChild?.matches('.stage') ? target.firstElementChild : null;
+  const copy = stage && $('.copy', stage);
+  if (!copy) return;
+  e.preventDefault();
+  const box = copy.getBoundingClientRect(), room = innerHeight - 68;
+  const top = box.height > room - 40 ? box.top - 88 : box.top - 68 - (room - box.height) / 2;
+  scrollTo({ top: scrollY + top, behavior: reduced ? 'auto' : 'smooth' });
+  history.pushState(null, '', a.hash);
+  const head = $('h1, h2', copy);
+  if (head) { head.tabIndex = -1; head.focus({ preventScroll: true }); }
+});
+
 /* ── Suite groups on the 3D ring ────────────────────────────── */
 let scene = null, areaPinned = null;
 const areaBox = $('#areas'), areaText = $('#area-text'), areaHint = areaText.textContent;
@@ -68,6 +89,10 @@ addEventListener('orpulus:module', (e) => {
   openModule(e.detail.id);
   $('#suite-app').scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
 });
+
+// Every module in one list, from the same data as the demo.
+$('#all-mods').innerHTML = AREAS.map((a) => `<section><h3>${a.name}</h3><ul>${MODULES.filter((m) => m.area === a.id).map((m) => `<li><button type="button" data-open="${m.id}">${icon(m.id)}<b>${m.name}</b></button><span>${m.line}</span></li>`).join('')}</ul></section>`).join('');
+$('#all-mods').addEventListener('click', (e) => { const b = e.target.closest('[data-open]'); if (b) dispatchEvent(new CustomEvent('orpulus:module', { detail: { id: b.dataset.open } })); });
 
 /* ── Films, plant map, batch race, live demo ────────────────── */
 startFilms({ icon, reduced });
